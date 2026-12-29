@@ -1,0 +1,4056 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>10K LOG — 10,000 Reps Tracker</title>
+<meta name="description" content="素振り、シュート、筋トレ、音読など「1万回の反復」を静かに積み上げるためのオフライン対応トラッカー。">
+<meta name="theme-color" content="#090b0f" id="themeColorMeta">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="10K LOG">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+<meta property="og:title" content="10K LOG — 10,000 Reps Tracker">
+<meta property="og:description" content="1万回の反復を、静かに積み上げる。複数種目・日別グラフ・カレンダー・SNS進捗カード対応の無料Webアプリ。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="ogp.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23090b0f'/%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%2312161f' stroke='%2310b981' stroke-width='2.8'/%3E%3Ctext x='32' y='34' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='21' fill='%23f3f6fc'%3E10K%3C/text%3E%3Crect x='11' y='43' width='4.2' height='5' rx='1.4' fill='%2310b981'/%3E%3Crect x='17' y='43' width='4.2' height='5' rx='1.4' fill='%2310b981'/%3E%3Crect x='23' y='43' width='4.2' height='5' rx='1.4' fill='%2310b981'/%3E%3Crect x='29' y='43' width='4.2' height='5' rx='1.4' fill='%2310b981'/%3E%3Crect x='35' y='43' width='4.2' height='5' rx='1.4' fill='%2310b981'/%3E%3Crect x='41' y='43' width='4.2' height='5' rx='1.4' fill='%2310b981'/%3E%3Crect x='47' y='43' width='4.2' height='5' rx='1.4' fill='%231c222e'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #090b0f;
+    --shell: #0e1117;
+    --surface: #151a23;
+    --surface-2: #1c222e;
+    --surface-hover: #232b3a;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f3f6fc;
+    --text-sub: #8b95a7;
+    --text-muted: #5a6477;
+    --accent: #10b981;
+    --accent-ink: #052e1e;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --accent-glow: rgba(16, 185, 129, 0.28);
+    --gold: #eab308;
+    --gold-soft: rgba(234, 179, 8, 0.14);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --danger-text: #fca5a5;
+    --bar-bg: rgba(14, 17, 23, 0.94);
+    --surface-hero: #12161f;
+    --hero-border: rgba(16, 185, 129, 0.45);
+    --kpi-bg: rgba(255, 255, 255, 0.025);
+    --chart-empty: #1c222e;
+    --chart-line: rgba(255, 255, 255, 0.08);
+    --toast-bg: #f3f6fc;
+    --toast-text: #090b0f;
+    --radius: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  [data-theme="light"] {
+    --bg: #dde3ea;
+    --shell: #edf1f6;
+    --surface: #ffffff;
+    --surface-2: #e7ecf2;
+    --surface-hover: #dce3ec;
+    --border: rgba(11, 17, 32, 0.13);
+    --border-strong: rgba(11, 17, 32, 0.24);
+    --text: #0b1120;
+    --text-sub: #334155;
+    --text-muted: #64748b;
+    --accent: #047857;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(4, 120, 87, 0.11);
+    --accent-glow: rgba(4, 120, 87, 0.28);
+    --gold: #b45309;
+    --gold-soft: rgba(180, 83, 9, 0.14);
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.1);
+    --danger-text: #b91c1c;
+    --bar-bg: rgba(237, 241, 246, 0.96);
+    --surface-hero: #ffffff;
+    --hero-border: #047857;
+    --kpi-bg: #f4f7fa;
+    --chart-empty: #cbd5e1;
+    --chart-line: rgba(11, 17, 32, 0.12);
+    --toast-bg: #0b1120;
+    --toast-text: #f8fafc;
+  }
+
+  [data-theme="light"] .hero-card {
+    border-width: 2px;
+    box-shadow: 0 2px 10px rgba(11, 17, 32, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    height: 100dvh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 460px;
+    margin: 0 auto;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--shell);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .top-bar {
+    flex-shrink: 0;
+    z-index: 20;
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .challenge-trigger {
+    flex: 1;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    height: 38px;
+    padding: 0 12px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .challenge-trigger:active {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+  }
+
+  .trigger-icon {
+    width: 17px;
+    height: 17px;
+    color: var(--accent);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .trigger-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .trigger-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+
+  .trigger-chevron {
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .icon-btn.active {
+    color: var(--accent);
+    border-color: rgba(16, 185, 129, 0.4);
+    background: var(--accent-soft);
+  }
+
+  .icon-btn:active {
+    background: var(--surface-2);
+  }
+
+  /* Main Container */
+  .main-content {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .view-section {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .view-section.active {
+    display: flex;
+  }
+
+  #viewHome {
+    padding: 10px 12px;
+    gap: 10px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: space-between;
+  }
+
+  #viewHistory, #viewShare {
+    padding: 12px 12px 18px;
+    gap: 12px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  /* Hero Dashboard Card */
+  .hero-card {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 13px 14px;
+    background: var(--surface-hero);
+    border: 1.5px solid var(--hero-border);
+    position: relative;
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+
+  .stage-code {
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage-code.mastered {
+    color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  .today-chip {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .today-chip span {
+    color: var(--accent);
+  }
+
+  .count-block {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    margin: 4px 0;
+  }
+
+  .count-left {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .big-num {
+    font-size: clamp(42px, 12vw, 54px);
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    transition: color 0.15s ease, transform 0.12s ease;
+  }
+
+  .big-num.pulse {
+    color: var(--accent);
+    transform: scale(1.03);
+  }
+
+  .goal-denom {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .pct-readout {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .float-delta {
+    position: absolute;
+    right: 0;
+    top: -16px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    animation: riseFade 0.65s ease-out forwards;
+  }
+
+  @keyframes riseFade {
+    0% { opacity: 0; transform: translateY(5px); }
+    25% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-14px); }
+  }
+
+  /* 10-Segment Milestone Bar */
+  .seg-bar {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .seg-slot {
+    height: 11px;
+    border-radius: 4.5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    overflow: hidden;
+  }
+
+  .seg-slot.done {
+    border-color: var(--accent);
+  }
+
+  .seg-slot.final.done {
+    border-color: var(--gold);
+  }
+
+  .seg-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 3.5px;
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seg-slot.done .seg-fill { width: 100%; }
+  .seg-slot.final.done .seg-fill { background: var(--gold); }
+
+  .bar-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+
+  .bar-caption strong {
+    color: var(--text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Dashboard KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+  }
+
+  .kpi-cell {
+    background: var(--kpi-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+  }
+
+  .kpi-label {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .kpi-val {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .kpi-val.accent { color: var(--accent); }
+
+  /* Mini 7-day sparkline */
+  .mini-chart-row {
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mini-chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+
+  .mini-svg {
+    width: 100%;
+    height: 46px;
+    display: block;
+  }
+
+  /* Batch Input Panel */
+  .log-card {
+    flex-shrink: 0;
+    padding: 12px 14px;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+    margin: 0;
+  }
+
+  .batch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .rep-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: var(--radius-md);
+    height: 46px;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .rep-btn.primary-rep {
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+  }
+
+  .rep-btn:active {
+    transform: scale(0.96);
+    background: var(--surface-hover);
+  }
+
+  .rep-btn.primary-rep:active {
+    background: rgba(16, 185, 129, 0.24);
+  }
+
+  .custom-row {
+    display: flex;
+    gap: 7px;
+    align-items: stretch;
+  }
+
+  .mini-one-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-sub);
+    border-radius: var(--radius-md);
+    padding: 0 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    white-space: nowrap;
+    height: 40px;
+  }
+
+  .mini-one-btn:active {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .num-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--shell);
+    color: var(--text);
+    border-radius: var(--radius-md);
+    padding: 0 11px;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    height: 40px;
+  }
+
+  .num-input::placeholder {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .num-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .submit-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: var(--radius-md);
+    padding: 0 15px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    height: 40px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .submit-btn:active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .submit-btn:active { opacity: 0.85; }
+
+  .undo-bar {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .last-log {
+    border: none;
+    background: transparent;
+    padding: 2px 0;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .last-log:active { color: var(--accent); }
+
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 54dvh;
+    overflow-y: auto;
+  }
+
+  .log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--shell);
+  }
+
+  .log-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .log-item-amt {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log-item-time {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-toggle {
+    display: inline-flex;
+    background: var(--shell);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .chart-toggle-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .chart-toggle-btn.active {
+    background: var(--surface-2);
+    color: var(--accent);
+  }
+
+  .reminder-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .time-input {
+    height: 40px;
+    border: 1px solid var(--border);
+    background: var(--shell);
+    color: var(--text);
+    border-radius: var(--radius-md);
+    padding: 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    width: 112px;
+    flex-shrink: 0;
+  }
+
+  .time-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .undo-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-sub);
+    border-radius: var(--radius-sm);
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .undo-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* History View */
+  .stats-2col {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .stat-card-sm {
+    background: var(--shell);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+
+  .stat-card-sm .k {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-card-sm .v {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-card-sm .s {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  .chart-svg-lg {
+    width: 100%;
+    height: 150px;
+    display: block;
+  }
+
+  /* Calendar */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .cal-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-sub);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cal-month {
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cal-weekdays, .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+
+  .cal-weekdays div {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding-bottom: 4px;
+  }
+
+  .cal-cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--shell);
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .cal-cell.empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+
+  .cal-cell.lvl-1 { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.35); color: var(--text); }
+  .cal-cell.lvl-2 { background: rgba(16, 185, 129, 0.36); border-color: rgba(16, 185, 129, 0.55); color: var(--text); }
+  .cal-cell.lvl-3 { background: rgba(16, 185, 129, 0.68); border-color: var(--accent); color: #ffffff; font-weight: 800; }
+  .cal-cell.lvl-4 { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 900; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); }
+  .cal-cell.today { border: 1.5px solid var(--gold); }
+  .cal-cell.selected { border: 2px solid var(--text); }
+
+  .cal-cell.has-note::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .cal-cell .sub-n {
+    font-size: 8.5px;
+    font-weight: 700;
+    opacity: 0.9;
+    margin-top: 1px;
+  }
+
+  .cal-detail {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--shell);
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+
+  .cal-detail strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cal-detail-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cal-edit-trigger {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .cal-edit-trigger:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .cal-note-view {
+    margin-top: 6px;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--shell);
+    border-left: 2.5px solid var(--accent);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-sub);
+    display: none;
+  }
+
+  .cal-note-view.show {
+    display: block;
+  }
+
+  .cal-edit-row {
+    margin-top: 8px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cal-edit-row.open {
+    display: flex;
+  }
+
+  .cal-edit-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cal-edit-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    border: 1px solid var(--border-strong);
+    background: var(--shell);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cal-edit-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .cal-edit-save {
+    height: 36px;
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .cal-edit-cancel {
+    height: 36px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-sub);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Milestone Ledger */
+  .milestone-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+
+  .ms-item {
+    border: 1px solid var(--border);
+    background: var(--shell);
+    border-radius: var(--radius-md);
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .ms-item.done {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: var(--accent-soft);
+  }
+
+  .ms-item.final.done {
+    border-color: rgba(234, 179, 8, 0.45);
+    background: var(--gold-soft);
+  }
+
+  .ms-left { min-width: 0; }
+
+  .ms-num {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ms-item.done .ms-num { color: var(--accent); }
+  .ms-item.final.done .ms-num { color: var(--gold); }
+
+  .ms-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ms-item.done .ms-name { color: var(--text); }
+
+  .ms-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+
+  .ms-item.done .ms-dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  .ms-item.final.done .ms-dot { background: var(--gold); }
+
+  /* Share View */
+  .share-frame {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: #090b0f;
+  }
+
+  .share-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .share-textarea {
+    width: 100%;
+    min-height: 104px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--shell);
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.55;
+    font-family: inherit;
+    resize: none;
+  }
+
+  .share-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .btn-solid {
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 12px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  .btn-emerald {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .btn-outline {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+  }
+
+  .btn-x {
+    grid-column: span 2;
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .share-sub-link {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    text-decoration: none;
+  }
+
+  .share-sub-link:active {
+    color: var(--accent);
+  }
+
+  .btn-solid:active { opacity: 0.85; }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    flex-shrink: 0;
+    background: var(--bar-bg);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 5px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+    z-index: 25;
+  }
+
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 4px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s ease;
+  }
+
+  .nav-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .nav-btn.active { color: var(--accent); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 10, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 400px;
+    max-height: 86dvh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .modal-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .modal-close {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-sub);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .ch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .ch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--shell);
+    cursor: pointer;
+  }
+
+  .ch-row.current {
+    border-color: rgba(16, 185, 129, 0.5);
+    background: var(--accent-soft);
+  }
+
+  .ch-row-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .ch-row-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ch-row-meta { min-width: 0; }
+
+  .ch-row-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ch-row-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ch-row-btns {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .ch-edit-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-sub);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .ch-del-btn {
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    background: var(--danger-soft);
+    color: var(--danger-text);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .divider {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 14px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+
+  .text-field {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--shell);
+    color: var(--text);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .text-field:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .step-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .preset-chip {
+    border: 1px solid var(--border);
+    background: var(--shell);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .preset-chip:active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .step-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .step-edit-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--shell);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-edit-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .icon-opt {
+    height: 40px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--shell);
+    color: var(--text-sub);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .icon-opt.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .confirm-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .btn-danger {
+    border: none;
+    background: var(--danger);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Full-Screen Onboarding Overlay */
+  .onboarding-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+  }
+
+  .onboarding-overlay.open { display: flex; }
+
+  .onboarding-box {
+    width: 100%;
+    max-width: 390px;
+  }
+
+  .ob-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .ob-icon-mark {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .ob-brand {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+  }
+
+  .ob-brand-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .ob-heading {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+  }
+
+  .ob-lead {
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.6;
+    margin: 0 0 20px;
+  }
+
+  .ob-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -4px 0 14px;
+  }
+
+  .ob-chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .ob-chip:active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .backup-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .backup-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0 0 10px;
+  }
+
+  .install-steps {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .install-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 11px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--shell);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .install-step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .is-standalone #installAppBtn,
+  .is-standalone #installSection {
+    display: none !important;
+  }
+
+  /* Quiet Quote Overlay */
+  .quote-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 9, 13, 0.96);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px;
+    cursor: pointer;
+    animation: fadeInSoft 0.35s ease;
+  }
+
+  .quote-overlay.open { display: flex; }
+
+  .quote-inner {
+    width: 100%;
+    max-width: 360px;
+    text-align: left;
+  }
+
+  .quote-kicker {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #10b981;
+    margin-bottom: 16px;
+  }
+
+  .quote-text {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.75;
+    color: #f3f6fc;
+    margin: 0 0 14px;
+    letter-spacing: 0.01em;
+    white-space: pre-line;
+  }
+
+  .quote-author {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8b95a7;
+    margin-bottom: 36px;
+  }
+
+  .quote-tap-hint {
+    font-size: 11px;
+    font-weight: 600;
+    color: #5a6477;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  /* Plan B: Typography-Only Quiet Blackout Milestone Overlay */
+  .milestone-blackout {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 9, 0.97);
+    z-index: 95;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: pointer;
+    text-align: center;
+    animation: fadeInSoft 0.28s ease;
+  }
+
+  .milestone-blackout.open { display: flex; }
+
+  .mb-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: #5a6477;
+    margin-bottom: 12px;
+  }
+
+  .mb-number {
+    font-size: clamp(58px, 17vw, 84px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: #f3f6fc;
+    margin-bottom: 16px;
+    animation: numberReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mb-number.master { color: #eab308; }
+
+  .mb-seg-bar {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+    width: min(230px, 72vw);
+    margin-bottom: 20px;
+  }
+
+  .mb-seg {
+    height: 7px;
+    border-radius: 3.5px;
+    background: #1c222e;
+  }
+
+  .mb-seg.lit {
+    background: #10b981;
+  }
+
+  .mb-seg.master {
+    background: #eab308;
+  }
+
+  .mb-msg {
+    font-size: 15px;
+    font-weight: 600;
+    color: #8b95a7;
+    letter-spacing: 0.04em;
+    margin: 0 0 42px;
+  }
+
+  .mb-hint {
+    font-size: 11px;
+    font-weight: 600;
+    color: #5a6477;
+    letter-spacing: 0.1em;
+  }
+
+  @keyframes fadeInSoft {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes numberReveal {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--toast-bg);
+    color: var(--toast-text);
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 70;
+    white-space: nowrap;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Header -->
+  <header class="top-bar">
+    <button type="button" id="challengePickerBtn" class="challenge-trigger" aria-label="種目を切り替える">
+      <span id="pickerIcon" class="trigger-icon"></span>
+      <span id="pickerName" class="trigger-name">--</span>
+      <span id="pickerCount" class="trigger-count">0件</span>
+      <svg class="trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+
+    <div class="top-actions">
+      <button type="button" id="installAppBtn" class="icon-btn" aria-label="アプリをインストール" title="スマホにインストール">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="テーマ切替" title="ダーク／ライト切替"></button>
+      <button type="button" id="soundToggleBtn" class="icon-btn" aria-label="効果音のオンオフ" title="効果音（初期OFF）"></button>
+      <button type="button" id="manageBtn" class="icon-btn" aria-label="種目を追加・管理" title="種目の追加・管理">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- VIEW 1: ZERO-SCROLL DASHBOARD HOME -->
+    <section id="viewHome" class="view-section active">
+      <div class="card hero-card">
+        <div class="hero-top">
+          <div class="stage-badge">
+            <span id="stageCode" class="stage-code">STAGE 00</span>
+            <span id="stageTitle">始動</span>
+          </div>
+          <div class="today-chip">TODAY <span id="todayRepsChip">+0</span></div>
+        </div>
+
+        <div id="countBlock" class="count-block">
+          <div class="count-left">
+            <div id="totalCountDisplay" class="big-num">0</div>
+            <div class="goal-denom">/ 10,000</div>
+          </div>
+          <div id="percentDisplay" class="pct-readout">0.0%</div>
+        </div>
+
+        <div>
+          <div id="segBar" class="seg-bar" aria-label="10段階マイルストーン進捗"></div>
+          <div class="bar-caption">
+            <span id="nextMilestoneLabel">NEXT 1,000</span>
+            <strong id="remainText">残り 10,000 回</strong>
+          </div>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <div class="kpi-label">連続日数</div>
+            <div id="kpiStreak" class="kpi-val">0日</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">1日平均</div>
+            <div id="kpiAvg" class="kpi-val">0回</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">達成予測</div>
+            <div id="kpiEta" class="kpi-val accent">--</div>
+          </div>
+        </div>
+
+        <div class="mini-chart-row">
+          <div class="mini-chart-head">
+            <span>直近7日間</span>
+            <span id="mini7Sum">計 0回</span>
+          </div>
+          <svg id="miniChartSvg" class="mini-svg" viewBox="0 0 340 46" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+
+      <div class="card log-card">
+        <div class="panel-head">
+          <h2 class="panel-title">QUICK LOG · まとめて記録</h2>
+        </div>
+
+        <div id="batchGrid" class="batch-grid"></div>
+
+        <div class="custom-row">
+          <button type="button" class="mini-one-btn" id="plusOneBtn">+1</button>
+          <input type="number" id="customRepsInput" class="num-input" inputmode="numeric" min="1" max="10000" placeholder="任意の回数">
+          <button type="button" id="customAddBtn" class="submit-btn">記録</button>
+        </div>
+
+        <div class="undo-bar">
+          <button type="button" id="lastActionText" class="last-log" title="直近の記録履歴を見る">記録なし</button>
+          <button type="button" id="undoBtn" class="undo-btn" disabled>↩ 1つ戻す</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: HISTORY & CALENDAR -->
+    <section id="viewHistory" class="view-section">
+      <div class="card">
+        <div class="panel-head">
+          <h2 class="panel-title">ANALYTICS · 集計データ</h2>
+        </div>
+        <div class="stats-2col">
+          <div class="stat-card-sm">
+            <div class="k">実施日数</div>
+            <div id="statActiveDays" class="v">0日</div>
+            <div id="statStreakSub" class="s">連続 0日</div>
+          </div>
+          <div class="stat-card-sm">
+            <div class="k">最高記録（1日）</div>
+            <div id="statBestDay" class="v">0回</div>
+            <div id="statAvgSub" class="s">平均 0回/日</div>
+          </div>
+          <div class="stat-card-sm">
+            <div class="k">今月の合計</div>
+            <div id="statMonthSum" class="v">0回</div>
+            <div class="s">10K LOG</div>
+          </div>
+          <div class="stat-card-sm">
+            <div class="k">到達予定</div>
+            <div id="statEtaFull" class="v">--</div>
+            <div id="statEtaSub" class="s">記録後に算出</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-head">
+          <h2 id="historyChartTitle" class="panel-title">14-DAY VOLUME · 日別推移</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="chartMaxLabel" style="font-size:10.5px;color:var(--text-muted);font-weight:700;">MAX 0</span>
+            <div class="chart-toggle" role="tablist" aria-label="グラフ表示切替">
+              <button type="button" id="chartModeDaily" class="chart-toggle-btn active" role="tab" aria-selected="true">日別</button>
+              <button type="button" id="chartModeCum" class="chart-toggle-btn" role="tab" aria-selected="false">累計</button>
+            </div>
+          </div>
+        </div>
+        <svg id="dailyChartSvg" class="chart-svg-lg" viewBox="0 0 360 150" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="card">
+        <div class="cal-head">
+          <button type="button" id="calPrevBtn" class="cal-btn" aria-label="前の月">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div id="calMonthLabel" class="cal-month">2026年12月</div>
+          <button type="button" id="calNextBtn" class="cal-btn" aria-label="次の月">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div class="cal-weekdays">
+          <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+        </div>
+        <div id="calDaysGrid" class="cal-grid"></div>
+        <div class="cal-detail">
+          <span id="calDetailDate">日付を選択</span>
+          <div class="cal-detail-right">
+            <strong id="calDetailReps">0 回</strong>
+            <button type="button" id="calEditToggleBtn" class="cal-edit-trigger">修正</button>
+          </div>
+        </div>
+        <div id="calNoteView" class="cal-note-view"></div>
+        <div id="calEditRow" class="cal-edit-row">
+          <div class="cal-edit-top">
+            <input type="number" id="calEditInput" class="cal-edit-input" inputmode="numeric" min="0" max="10000" placeholder="その日の合計回数（0で削除）">
+            <button type="button" id="calEditSaveBtn" class="cal-edit-save">保存</button>
+            <button type="button" id="calEditCancelBtn" class="cal-edit-cancel">閉じる</button>
+          </div>
+          <input type="text" id="calNoteInput" class="cal-edit-input" maxlength="60" placeholder="一言メモ（任意・60文字まで）">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-head">
+          <h2 class="panel-title">MILESTONES · 1,000回ごとの節目</h2>
+          <span id="msProgressText" style="font-size:11px;color:var(--accent);font-weight:700;">0 / 10</span>
+        </div>
+        <div id="milestoneList" class="milestone-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SHARE -->
+    <section id="viewShare" class="view-section">
+      <div class="card">
+        <div class="panel-head">
+          <h2 class="panel-title">SHARE CARD · 進捗カード</h2>
+          <span style="font-size:11px;color:var(--text-muted);font-weight:600;">PNG出力</span>
+        </div>
+        <div class="share-frame">
+          <canvas id="shareCardCanvas" class="share-canvas" width="900" height="540"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-head">
+          <h2 class="panel-title">POST TEXT · 共有テキスト</h2>
+        </div>
+        <textarea id="shareTextArea" class="share-textarea" aria-label="SNS共有テキスト"></textarea>
+        <div class="share-actions">
+          <button type="button" id="downloadCardBtn" class="btn-solid btn-emerald">画像を保存</button>
+          <button type="button" id="copyTextBtn" class="btn-solid btn-outline">テキストコピー</button>
+          <button type="button" id="nativeShareBtn" class="btn-solid btn-x">画像つきで共有（Xなど）</button>
+        </div>
+        <a id="postXLink" class="share-sub-link" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer">テキストだけでXを開く ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <button type="button" class="nav-btn active" data-tab="viewHome">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>ホーム</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="viewHistory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>履歴</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="viewShare">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <span>共有</span>
+    </button>
+  </nav>
+</div>
+
+<!-- First-Launch Onboarding Overlay -->
+<div id="onboardingOverlay" class="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="onboarding-box">
+    <div class="ob-brand-row">
+      <svg class="ob-icon-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="18" fill="#090b0f"/>
+        <rect x="4" y="4" width="56" height="56" rx="14" fill="#12161f" stroke="#10b981" stroke-width="2.6"/>
+        <text x="32" y="30" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="18" fill="#f3f6fc">10K</text>
+        <text x="32" y="40" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="7.5" letter-spacing="1.2" fill="#10b981">LOG</text>
+        <rect x="12" y="46" width="3.2" height="4" rx="1.2" fill="#10b981"/>
+        <rect x="16.2" y="46" width="3.2" height="4" rx="1.2" fill="#10b981"/>
+        <rect x="20.4" y="46" width="3.2" height="4" rx="1.2" fill="#10b981"/>
+        <rect x="24.6" y="46" width="3.2" height="4" rx="1.2" fill="#10b981"/>
+        <rect x="28.8" y="46" width="3.2" height="4" rx="1.2" fill="#10b981"/>
+        <rect x="33" y="46" width="3.2" height="4" rx="1.2" fill="#10b981"/>
+        <rect x="37.2" y="46" width="3.2" height="4" rx="1.2" fill="#10b981"/>
+        <rect x="41.4" y="46" width="3.2" height="4" rx="1.2" fill="#1c222e"/>
+        <rect x="45.6" y="46" width="3.2" height="4" rx="1.2" fill="#1c222e"/>
+        <rect x="49.8" y="46" width="3.2" height="4" rx="1.2" fill="#1c222e"/>
+      </svg>
+      <div>
+        <div class="ob-brand">10K LOG</div>
+        <div class="ob-brand-sub">10,000 REPS TRACKER</div>
+      </div>
+    </div>
+    <h1 id="obTitle" class="ob-heading">1万回、何を積み上げますか？</h1>
+    <p class="ob-lead">素振り、シュート、腕立て伏せ、音読など、あなたが10,000回やり切る種目を入力してください。</p>
+
+    <label for="onboardingInput" class="field-label">目標にする種目</label>
+    <input type="text" id="onboardingInput" class="text-field" maxlength="24" placeholder="例：素振り、スクワット、フリースロー">
+    <div id="obSuggestionChips" class="ob-chips" aria-label="種目の候補">
+      <button type="button" class="ob-chip" data-name="素振り" data-icon="zap">素振り</button>
+      <button type="button" class="ob-chip" data-name="腕立て伏せ" data-icon="flame">腕立て伏せ</button>
+      <button type="button" class="ob-chip" data-name="スクワット" data-icon="activity">スクワット</button>
+      <button type="button" class="ob-chip" data-name="フリースロー" data-icon="target">フリースロー</button>
+      <button type="button" class="ob-chip" data-name="音読" data-icon="book">音読</button>
+      <button type="button" class="ob-chip" data-name="英単語" data-icon="award">英単語</button>
+    </div>
+
+    <span class="field-label">アイコン</span>
+    <div id="onboardingIconGrid" class="icon-grid"></div>
+
+    <button type="button" id="startFirstChallengeBtn" class="btn-solid btn-emerald" style="width:100%;">1万回の記録を始める</button>
+  </div>
+</div>
+
+<!-- Quiet Quote Overlay -->
+<div id="quoteOverlay" class="quote-overlay" role="dialog" aria-modal="true" aria-label="応援メッセージ">
+  <div class="quote-inner">
+    <div id="quoteKicker" class="quote-kicker">DAY 01 · START</div>
+    <p id="quoteText" class="quote-text"></p>
+    <div id="quoteAuthor" class="quote-author"></div>
+    <div class="quote-tap-hint">タップして進む</div>
+  </div>
+</div>
+
+<!-- Plan B: Quiet Blackout Milestone Overlay -->
+<div id="milestoneBlackout" class="milestone-blackout" role="dialog" aria-modal="true" aria-label="節目到達">
+  <div id="mbKicker" class="mb-kicker">MILESTONE · 10%</div>
+  <div id="mbNumber" class="mb-number">1,000</div>
+  <div id="mbSegBar" class="mb-seg-bar" aria-hidden="true"></div>
+  <p id="mbMsg" class="mb-msg">最初の壁を越えた。</p>
+  <div class="mb-hint">タップして戻る</div>
+</div>
+
+<!-- Challenge Manager Modal (Switch, Edit, Add, Custom Buttons) -->
+<div id="challengeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="chModalTitle" class="modal-title">種目の切替・編集・追加</h3>
+      <button type="button" id="closeChallengeModalBtn" class="modal-close" aria-label="閉じる">×</button>
+    </div>
+
+    <div id="challengeList" class="ch-list"></div>
+
+    <!-- Edit Current/Selected Challenge Form (hidden unless editing) -->
+    <div id="editChallengePanel" class="divider" style="display:none;">
+      <label for="editChallengeName" class="field-label">種目名を変更</label>
+      <input type="text" id="editChallengeName" class="text-field" maxlength="24">
+      <span class="field-label">アイコンを変更</span>
+      <div id="editIconGrid" class="icon-grid"></div>
+      <span class="field-label">この種目のまとめ入力ボタン（4つ）</span>
+      <div class="step-presets" data-target="edit">
+        <button type="button" class="preset-chip" data-steps="5,10,20,30">少なめ 5/10/20/30</button>
+        <button type="button" class="preset-chip" data-steps="10,20,50,100">標準 10/20/50/100</button>
+        <button type="button" class="preset-chip" data-steps="25,50,100,200">多め 25/50/100/200</button>
+      </div>
+      <div class="step-edit-grid">
+        <input type="number" id="editStepInput0" class="step-edit-input" min="1" max="5000" inputmode="numeric">
+        <input type="number" id="editStepInput1" class="step-edit-input" min="1" max="5000" inputmode="numeric">
+        <input type="number" id="editStepInput2" class="step-edit-input" min="1" max="5000" inputmode="numeric">
+        <input type="number" id="editStepInput3" class="step-edit-input" min="1" max="5000" inputmode="numeric">
+      </div>
+      <div class="confirm-btns" style="margin-top:4px;">
+        <button type="button" id="cancelEditBtn" class="btn-solid btn-outline">キャンセル</button>
+        <button type="button" id="saveEditBtn" class="btn-solid btn-emerald">保存する</button>
+      </div>
+    </div>
+
+    <!-- Add New Challenge -->
+    <div class="divider">
+      <label for="newChallengeName" class="field-label">新しい1万回種目を追加</label>
+      <input type="text" id="newChallengeName" class="text-field" maxlength="24" placeholder="種目名を入力">
+      <span class="field-label">アイコン</span>
+      <div id="iconGrid" class="icon-grid"></div>
+      <button type="button" id="createChallengeBtn" class="btn-solid btn-emerald" style="width:100%;">追加して切り替える</button>
+    </div>
+
+    <!-- Quick-Log Button Step Customization -->
+    <div class="divider">
+      <span id="activeStepsLabel" class="field-label">選択中種目のまとめ入力ボタン（4つ）</span>
+      <div class="step-presets" data-target="active">
+        <button type="button" class="preset-chip" data-steps="5,10,20,30">少なめ 5/10/20/30</button>
+        <button type="button" class="preset-chip" data-steps="10,20,50,100">標準 10/20/50/100</button>
+        <button type="button" class="preset-chip" data-steps="25,50,100,200">多め 25/50/100/200</button>
+      </div>
+      <div class="step-edit-grid">
+        <input type="number" id="stepInput0" class="step-edit-input" min="1" max="5000" inputmode="numeric">
+        <input type="number" id="stepInput1" class="step-edit-input" min="1" max="5000" inputmode="numeric">
+        <input type="number" id="stepInput2" class="step-edit-input" min="1" max="5000" inputmode="numeric">
+        <input type="number" id="stepInput3" class="step-edit-input" min="1" max="5000" inputmode="numeric">
+      </div>
+      <button type="button" id="saveStepsBtn" class="btn-solid btn-outline" style="width:100%;">ボタン数値を反映</button>
+    </div>
+
+    <!-- App Install (PWA) -->
+    <div id="installSection" class="divider">
+      <span class="field-label">スマホアプリとしてインストール</span>
+      <p class="backup-note">ホーム画面に追加すると、ブラウザの枠なしでネイティブアプリのようにオフライン起動できます。</p>
+      <button type="button" id="modalInstallBtn" class="btn-solid btn-emerald" style="width:100%;">ホーム画面にインストール</button>
+    </div>
+
+    <!-- Daily Reminder (.ics) -->
+    <div class="divider">
+      <span class="field-label">忘れ防止リマインダー（カレンダー登録）</span>
+      <p class="backup-note">指定時刻の毎日通知をスマホ標準カレンダー（Google / Apple）へ登録するファイルを作成します。</p>
+      <div class="reminder-row">
+        <input type="time" id="reminderTimeInput" class="time-input" value="21:00" aria-label="通知時刻">
+        <button type="button" id="downloadIcsBtn" class="btn-solid btn-outline" style="flex:1;height:40px;padding:0 12px;">カレンダーに登録 (.ics)</button>
+      </div>
+    </div>
+
+    <!-- Backup & Restore -->
+    <div class="divider">
+      <span class="field-label">データのバックアップ・復元</span>
+      <p class="backup-note">機種変更やブラウザ削除に備え、全記録をJSONファイルとして保存・復元できます。</p>
+      <div class="backup-btns">
+        <button type="button" id="exportBackupBtn" class="btn-solid btn-outline">バックアップ保存</button>
+        <button type="button" id="importBackupBtn" class="btn-solid btn-outline">ファイルから復元</button>
+      </div>
+      <input type="file" id="importBackupFile" accept=".json,application/json" style="display:none;">
+    </div>
+  </div>
+</div>
+
+<!-- Recent Log History Modal -->
+<div id="logHistoryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logHistoryTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="logHistoryTitle" class="modal-title">直近の記録履歴</h3>
+      <button type="button" id="closeLogHistoryBtn" class="modal-close" aria-label="閉じる">×</button>
+    </div>
+    <p class="backup-note" style="margin-bottom:10px;">数回前の誤入力も、ここから1件ずつ取り消せます（最新20件）。</p>
+    <div id="logHistoryList" class="log-list"></div>
+  </div>
+</div>
+
+<!-- PWA Install Guide Modal (iOS / Fallback) -->
+<div id="installGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="installGuideTitle" class="modal-title">アプリとしてインストール</h3>
+      <button type="button" id="closeInstallGuideBtn" class="modal-close" aria-label="閉じる">×</button>
+    </div>
+    <p id="installGuideLead" class="backup-note" style="margin-bottom:0;"></p>
+    <ol id="installGuideSteps" class="install-steps"></ol>
+    <button type="button" id="installGuideOkBtn" class="btn-solid btn-outline" style="width:100%;">閉じる</button>
+  </div>
+</div>
+
+<!-- Restore Confirm Modal -->
+<div id="restoreModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="restoreTitle">
+  <div class="modal-card">
+    <h3 id="restoreTitle" class="modal-title" style="margin-bottom:8px;">バックアップから復元しますか？</h3>
+    <p id="restoreText" style="font-size:13px;color:var(--text-sub);margin:0;line-height:1.55;"></p>
+    <div class="confirm-btns">
+      <button type="button" id="restoreCancelBtn" class="btn-solid btn-outline">キャンセル</button>
+      <button type="button" id="restoreConfirmBtn" class="btn-solid btn-emerald">上書き復元する</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-card">
+    <h3 id="confirmTitle" class="modal-title" style="margin-bottom:8px;">種目を削除しますか？</h3>
+    <p id="confirmText" style="font-size:13px;color:var(--text-sub);margin:0;line-height:1.55;"></p>
+    <div class="confirm-btns">
+      <button type="button" id="confirmCancelBtn" class="btn-solid btn-outline">キャンセル</button>
+      <button type="button" id="confirmDeleteBtn" class="btn-danger">削除する</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'tenk_log_state_v3';
+  const GOAL = 10000;
+  const DEFAULT_STEPS = [10, 20, 50, 100];
+
+  const STAGES = [
+    { threshold: 0,     code: 'STAGE 00', title: '始動',     line: '' },
+    { threshold: 1000,  code: 'STAGE 01', title: '壱千突破', line: '最初の壁を越えた。' },
+    { threshold: 2000,  code: 'STAGE 02', title: '定着',     line: '動きが体に馴染み始める。' },
+    { threshold: 3000,  code: 'STAGE 03', title: '習慣化',   line: '継続がリズムになった。' },
+    { threshold: 4000,  code: 'STAGE 04', title: '鍛錬',     line: '迷いが減り、精度が上がる。' },
+    { threshold: 5000,  code: 'STAGE 05', title: '折り返し', line: '折り返し地点。半分を積んだ。' },
+    { threshold: 6000,  code: 'STAGE 06', title: '深化',     line: '後半戦。積み上げは裏切らない。' },
+    { threshold: 7000,  code: 'STAGE 07', title: '自動化',   line: '意識せずとも、体が動く領域へ。' },
+    { threshold: 8000,  code: 'STAGE 08', title: '熟達',     line: '残り2,000。ゴールが見えてきた。' },
+    { threshold: 9000,  code: 'STAGE 09', title: '最終局面', line: '最終局面。あと1,000回。' },
+    { threshold: 10000, code: 'STAGE 10', title: '壱万達成', line: 'やり切った。一万回の積み上げに、静かな祝福を。' }
+  ];
+
+  const START_QUOTE = {
+    text: '1万種類の蹴りを1回ずつ練習した者より、\n1つの蹴りを1万回練習した者を恐れる。',
+    author: 'ブルース・リー'
+  };
+
+  // 45 curated quotes (30 authentic real-world quotes + 15 crisp original lines)
+  const DAILY_QUOTES = [
+    { text: '小さなことを積み重ねることが、とんでもないところへ行くただひとつの道。', author: 'イチロー' },
+    { text: 'われわれは繰り返し行うことの総体である。ゆえに優秀さとは行為ではなく、習慣である。', author: 'アリストテレス' },
+    { text: '大きな山を動かす者は、まず小さな石を運ぶことから始める。', author: '孔子' },
+    { text: '努力する人は希望を語り、怠ける人は不満を語る。', author: '井上靖' },
+    { text: '習慣は最初は蜘蛛の糸のように細いが、やがて鋼の鎖になる。', author: 'スペインのことわざ' },
+    { text: '才能とは、情熱を持続させる能力のことである。', author: '宮崎駿' },
+    { text: '千里の道も一歩から。', author: '老子' },
+    { text: '勝つ意欲はたいして重要ではない。重要なのは、勝つために準備する意欲だ。', author: 'ボビー・ナイト' },
+    { text: '練習は嘘をつかないって言葉があるけど、頭を使って練習しないと普通に嘘をつくよ。', author: 'ダルビッシュ有' },
+    { text: '一番大切なのは、毎日やることだ。', author: '村上春樹' },
+    { text: '人間は習慣の生き物である。良い習慣を身につければ、それが人生をつくる。', author: 'サミュエル・スマイルズ' },
+    { text: '天才とは、1%のひらめきと99%の努力である。', author: 'トーマス・エジソン' },
+    { text: '点滴石を穿つ。小さな一滴も、止まらず落ち続ければ岩に穴を開ける。', author: '漢書' },
+    { text: '行動を起こさない限り、何も始まらない。', author: 'パブロ・ピカソ' },
+    { text: '昨日の自分より、少しでも前に進んでいればそれでいい。', author: '羽生結弦' },
+    { text: '努力は必ず報われる。もし報われない努力があるのならば、それはまだ努力と呼べない。', author: '王貞治' },
+    { text: 'キャリアで9,000本以上のシュートを外した。何度も失敗してきたからこそ、成功できたのだ。', author: 'マイケル・ジョーダン' },
+    { text: '失敗すればやり直せばいい。やり直してダメなら、もう一度工夫してやり直せばいい。', author: '松下幸之助' },
+    { text: '為せば成る、為さねば成らぬ何事も。', author: '上杉鷹山' },
+    { text: '継続は力なり。', author: '住岡夜晃' },
+    { text: 'できると思えばできる、できないと思えばできない。どちらも正しい。', author: 'ヘンリー・フォード' },
+    { text: '人生は自転車に乗るようなものだ。バランスを保つには動き続けなければならない。', author: 'アルベルト・アインシュタイン' },
+    { text: '成功は最終的なものではなく、失敗は致命的なものではない。大切なのは続ける勇気だ。', author: 'ウィンストン・チャーチル' },
+    { text: '最大の栄光は一度も転ばないことではなく、転ぶたびに起き上がることにある。', author: 'ネルソン・マンデラ' },
+    { text: '今日できることを明日に延ばすな。', author: 'ベンジャミン・フランクリン' },
+    { text: '苦しいから逃げるのではない。逃げるから苦しくなるのだ。', author: 'ウィリアム・ジェームズ' },
+    { text: '夢なき者に理想なし、理想なき者に計画なし、計画なき者に実行なし、実行なき者に成功なし。', author: '吉田松陰' },
+    { text: '強さは勝つことから生まれない。苦闘があなたの強さを育てる。', author: 'アーノルド・シュワルツェネッガー' },
+    { text: '自分の行動を制する者は、城を攻め取る者よりも強い。', author: '旧約聖書（箴言）' },
+    { text: '何事も最初は難しいが、続けることでやがて易しくなる。', author: 'トーマス・フラー' },
+    { text: '調子の良い日にやるのは誰でもできる。差がつくのは、気が乗らない日に最低限を積んだ日だ。', author: '10K LOG' },
+    { text: '今日の1回は小さい。だが、やらなかった1日はずっと大きい。', author: '10K LOG' },
+    { text: '量をこなした者だけが、質を語る資格を得る。', author: '10K LOG' },
+    { text: '迷ったら、まず10回だけやる。動き出せば思考より体が先に整う。', author: '10K LOG' },
+    { text: '継続とは、完璧を目指すことではなく、途切れても翌日に戻ってくることだ。', author: '10K LOG' },
+    { text: '無意識にできるまで繰り返した技術だけは、本番の緊張の中でも裏切らない。', author: '10K LOG' },
+    { text: '1万回は遠く見えても、今日の1セットはすぐ目の前にある。', author: '10K LOG' },
+    { text: '記録に残る数字は嘘をつかない。積み上げた分だけ、静かな自信になる。', author: '10K LOG' },
+    { text: '派手な1日よりも、静かな100日が人を変える。', author: '10K LOG' },
+    { text: 'やる気が出るのを待つな。1セット終えたあとに、やる気は追いついてくる。', author: '10K LOG' },
+    { text: 'フォームが崩れたら止まれ。雑な100回より、丁寧な20回が血肉になる。', author: '10K LOG' },
+    { text: '今日ここで積んだ回数は、1か月後の自分への仕送りになる。', author: '10K LOG' },
+    { text: '誰にも見られていない時間に積んだ数ほど、いざという時に効いてくる。', author: '10K LOG' },
+    { text: '1%の進捗を笑う者は、100%の景色を見ることができない。', author: '10K LOG' },
+    { text: '淡々と、ただ淡々と。数字が増えるほど、心は静かに強くなる。', author: '10K LOG' }
+  ];
+
+  const ICONS = {
+    target:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+    activity: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    zap:      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    flame:    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    book:     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    award:    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>'
+  };
+
+  const SOUND_ON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const SOUND_OFF_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  const SUN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  const MOON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+  // --- Helpers ---
+  function formatDateKey(y, m, d) {
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+
+  function makeId() {
+    return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+
+  function getStageInfo(total) {
+    let current = STAGES[0];
+    let next = STAGES[1];
+    for (let i = 0; i < STAGES.length; i++) {
+      if (total >= STAGES[i].threshold) {
+        current = STAGES[i];
+        next = STAGES[i + 1] || null;
+      }
+    }
+    return { current, next };
+  }
+
+  // --- State ---
+  function createEmptyState() {
+    return {
+      theme: 'dark',
+      soundEnabled: false,
+      batchSteps: DEFAULT_STEPS.slice(),
+      activeId: null,
+      lastQuoteDate: null,
+      lastQuoteIdx: -1,
+      challenges: []
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createEmptyState();
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.challenges)) return createEmptyState();
+      if (typeof parsed.soundEnabled !== 'boolean') parsed.soundEnabled = false;
+      if (parsed.theme !== 'light' && parsed.theme !== 'dark') parsed.theme = 'dark';
+      if (!Array.isArray(parsed.batchSteps) || parsed.batchSteps.length !== 4) {
+        parsed.batchSteps = DEFAULT_STEPS.slice();
+      }
+      if (parsed.challenges.length > 0 && !parsed.challenges.some(function(c) { return c.id === parsed.activeId; })) {
+        parsed.activeId = parsed.challenges[0].id;
+      }
+      return parsed;
+    } catch (e) {
+      return createEmptyState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  let state = loadState();
+  let selectedIconKey = 'target';
+  let onboardingIconKey = 'target';
+  let editingChallengeId = null;
+  let editingIconKey = 'target';
+  let pendingRestoreState = null;
+  let historyChartMode = 'daily';
+
+  function getPublicAppUrl() {
+    try {
+      if (window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+        return window.location.origin + window.location.pathname;
+      }
+    } catch (e) {}
+    return '';
+  }
+  let pendingDeleteId = null;
+
+  const now = new Date();
+  let calYear = now.getFullYear();
+  let calMonth = now.getMonth();
+  let selectedCalDate = getTodayKey();
+
+  function getActiveChallenge() {
+    if (!state.challenges || state.challenges.length === 0) return null;
+    let ch = state.challenges.find(function(c) { return c.id === state.activeId; });
+    if (!ch) {
+      ch = state.challenges[0];
+      state.activeId = ch.id;
+    }
+    return ch;
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const meta = document.getElementById('themeColorMeta');
+    if (meta) meta.setAttribute('content', state.theme === 'light' ? '#f6f7f9' : '#090b0f');
+  }
+
+  // --- Restrained Audio & Haptics ---
+  let audioCtx = null;
+
+  function triggerHaptic(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (e) {}
+  }
+
+  function getAudio() {
+    if (!state.soundEnabled) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playSoftTick() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(680, t);
+    osc.frequency.exponentialRampToValueAtTime(420, t + 0.045);
+    gain.gain.setValueAtTime(0.06, t);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.05);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.055);
+  }
+
+  function playMilestoneChime() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const freqs = [440, 554.37, 659.25, 987.77];
+    freqs.forEach(function(f, idx) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t + idx * 0.07);
+      gain.gain.setValueAtTime(0.0001, t + idx * 0.07);
+      gain.gain.linearRampToValueAtTime(0.055, t + idx * 0.07 + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + idx * 0.07 + 0.65);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t + idx * 0.07);
+      osc.stop(t + idx * 0.07 + 0.7);
+    });
+  }
+
+  // --- Toast ---
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      el.classList.remove('show');
+    }, 2000);
+  }
+
+  // --- Quotes & Milestone ---
+  function showQuoteOverlay(kicker, quoteObj) {
+    document.getElementById('quoteKicker').textContent = kicker;
+    document.getElementById('quoteText').textContent = quoteObj.text;
+    document.getElementById('quoteAuthor').textContent = '— ' + quoteObj.author;
+    document.getElementById('quoteOverlay').classList.add('open');
+  }
+
+  function maybeShowDailyQuote() {
+    const todayKey = getTodayKey();
+    if (state.lastQuoteDate === todayKey) return;
+    let idx = Math.floor(Math.random() * DAILY_QUOTES.length);
+    if (DAILY_QUOTES.length > 1 && idx === state.lastQuoteIdx) {
+      idx = (idx + 1) % DAILY_QUOTES.length;
+    }
+    state.lastQuoteDate = todayKey;
+    state.lastQuoteIdx = idx;
+    saveState();
+    showQuoteOverlay('TODAY · ' + todayKey.replace(/-/g, '.'), DAILY_QUOTES[idx]);
+  }
+
+  function showMilestoneBlackout(stage) {
+    const isMaster = stage.threshold >= GOAL;
+    const pct = Math.round((stage.threshold / GOAL) * 100);
+    document.getElementById('mbKicker').textContent = isMaster ? '10,000 REPS COMPLETED' : 'MILESTONE · ' + pct + '%';
+
+    const numEl = document.getElementById('mbNumber');
+    numEl.textContent = stage.threshold.toLocaleString();
+    numEl.classList.toggle('master', isMaster);
+
+    const segBarEl = document.getElementById('mbSegBar');
+    const litCount = Math.min(10, Math.floor(stage.threshold / 1000));
+    segBarEl.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const seg = document.createElement('div');
+      let cls = 'mb-seg';
+      if (i < litCount) cls += (isMaster && i === 9) ? ' master' : ' lit';
+      seg.className = cls;
+      segBarEl.appendChild(seg);
+    }
+
+    document.getElementById('mbMsg').textContent = stage.line;
+    document.getElementById('milestoneBlackout').classList.add('open');
+  }
+
+  // --- Core Actions ---
+  function addReps(amount) {
+    const ch = getActiveChallenge();
+    if (!ch) return;
+    const n = Math.floor(Number(amount));
+    if (!Number.isFinite(n) || n <= 0) {
+      showToast('1以上の回数を入力してください');
+      return;
+    }
+
+    const prevTotal = ch.total;
+    const prevStage = getStageInfo(prevTotal).current;
+    const prevStats = computeStats(ch);
+    const prevBestDay = prevStats.bestDay;
+    const todayKey = getTodayKey();
+
+    ch.total += n;
+    ch.daily[todayKey] = (ch.daily[todayKey] || 0) + n;
+    const newTodayVal = ch.daily[todayKey];
+    ch.history.push({ date: todayKey, amount: n, ts: Date.now() });
+    if (ch.history.length > 60) ch.history.shift();
+
+    saveState();
+
+    const numEl = document.getElementById('totalCountDisplay');
+    numEl.classList.remove('pulse');
+    void numEl.offsetWidth;
+    numEl.classList.add('pulse');
+    setTimeout(function() { numEl.classList.remove('pulse'); }, 160);
+
+    const block = document.getElementById('countBlock');
+    const pop = document.createElement('div');
+    pop.className = 'float-delta';
+    pop.textContent = '+' + n.toLocaleString();
+    block.appendChild(pop);
+    setTimeout(function() { pop.remove(); }, 680);
+
+    const nextStage = getStageInfo(ch.total).current;
+    if (nextStage.threshold > prevStage.threshold) {
+      triggerHaptic([18, 45, 25]);
+      playMilestoneChime();
+      showMilestoneBlackout(nextStage);
+    } else {
+      triggerHaptic(10);
+      playSoftTick();
+      const prevHalf = Math.floor(prevTotal / 500);
+      const nextHalf = Math.floor(ch.total / 500);
+      const crossedHalf = nextHalf > prevHalf && (nextHalf % 2 === 1) && ch.total < GOAL;
+      const beatBest = prevBestDay > 0 && newTodayVal > prevBestDay;
+      if (crossedHalf) {
+        const halfMark = nextHalf * 500;
+        const toNext1k = (Math.floor(ch.total / 1000) + 1) * 1000 - ch.total;
+        showToast(halfMark.toLocaleString() + '回通過 · 次の節目まであと' + toNext1k.toLocaleString() + '回');
+      } else if (beatBest) {
+        showToast('自己ベスト更新 · 1日 ' + newTodayVal.toLocaleString() + '回');
+      }
+    }
+
+    renderAll();
+  }
+
+  function undoLastAction() {
+    const ch = getActiveChallenge();
+    if (!ch || !ch.history || ch.history.length === 0) return;
+    const last = ch.history.pop();
+    ch.total = Math.max(0, ch.total - last.amount);
+    if (ch.daily[last.date]) {
+      ch.daily[last.date] = Math.max(0, ch.daily[last.date] - last.amount);
+      if (ch.daily[last.date] === 0) delete ch.daily[last.date];
+    }
+    saveState();
+    renderAll();
+    showToast('+' + last.amount.toLocaleString() + '回を取り消しました');
+  }
+
+  // --- Stats ---
+  function computeStats(ch) {
+    const keys = Object.keys(ch.daily).filter(function(k) { return ch.daily[k] > 0; }).sort();
+    const activeDays = keys.length;
+    let bestDay = 0;
+    keys.forEach(function(k) {
+      if (ch.daily[k] > bestDay) bestDay = ch.daily[k];
+    });
+    const avgPerDay = activeDays > 0 ? Math.round(ch.total / activeDays) : 0;
+
+    let streak = 0;
+    const d = new Date();
+    let checkKey = formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    if (!ch.daily[checkKey]) {
+      d.setDate(d.getDate() - 1);
+      checkKey = formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    }
+    while (ch.daily[checkKey] && ch.daily[checkKey] > 0) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+      checkKey = formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    }
+
+    const today = new Date();
+    const mPrefix = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-';
+    let monthSum = 0;
+    Object.keys(ch.daily).forEach(function(k) {
+      if (k.indexOf(mPrefix) === 0) monthSum += ch.daily[k];
+    });
+
+    let etaShort = '--';
+    let etaSub = '記録後に算出';
+    if (ch.total >= GOAL) {
+      etaShort = '達成済';
+      etaSub = '10,000回突破';
+    } else if (avgPerDay > 0) {
+      const daysLeft = Math.ceil((GOAL - ch.total) / avgPerDay);
+      const target = new Date();
+      target.setDate(target.getDate() + daysLeft);
+      etaShort = (target.getMonth() + 1) + '/' + target.getDate();
+      if (target.getFullYear() !== today.getFullYear()) {
+        etaShort = String(target.getFullYear()).slice(2) + '/' + etaShort;
+      }
+      etaSub = 'あと約' + daysLeft + '日';
+    }
+
+    return { activeDays, bestDay, avgPerDay, streak, monthSum, etaShort, etaSub };
+  }
+
+  // --- Rendering ---
+  function renderHeader() {
+    const ch = getActiveChallenge();
+    document.getElementById('pickerIcon').innerHTML = ch ? (ICONS[ch.icon] || ICONS.target) : ICONS.target;
+    document.getElementById('pickerName').textContent = ch ? ch.name : '種目未設定';
+    document.getElementById('pickerCount').textContent = state.challenges.length + '件';
+
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.innerHTML = state.theme === 'dark' ? SUN_SVG : MOON_SVG;
+    themeBtn.title = state.theme === 'dark' ? 'ライトモードへ切替' : 'ダークモードへ切替';
+
+    const soundBtn = document.getElementById('soundToggleBtn');
+    soundBtn.innerHTML = state.soundEnabled ? SOUND_ON_SVG : SOUND_OFF_SVG;
+    soundBtn.classList.toggle('active', state.soundEnabled);
+    soundBtn.title = state.soundEnabled ? '効果音 ON' : '効果音 OFF';
+  }
+
+  function getChallengeSteps(ch) {
+    if (ch && Array.isArray(ch.batchSteps) && ch.batchSteps.length === 4) {
+      return ch.batchSteps;
+    }
+    if (Array.isArray(state.batchSteps) && state.batchSteps.length === 4) {
+      return state.batchSteps;
+    }
+    return DEFAULT_STEPS.slice();
+  }
+
+  function renderBatchButtons() {
+    const grid = document.getElementById('batchGrid');
+    grid.innerHTML = '';
+    const ch = getActiveChallenge();
+    const steps = getChallengeSteps(ch);
+    steps.forEach(function(step, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rep-btn' + (idx === 2 ? ' primary-rep' : '');
+      btn.textContent = '+' + step;
+      btn.addEventListener('click', function() {
+        addReps(step);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderHome() {
+    const ch = getActiveChallenge();
+    if (!ch) return;
+    const st = computeStats(ch);
+    const stageInfo = getStageInfo(ch.total);
+    const pct = Math.min(100, (ch.total / GOAL) * 100);
+    const todayReps = ch.daily[getTodayKey()] || 0;
+
+    const stageCodeEl = document.getElementById('stageCode');
+    stageCodeEl.textContent = stageInfo.current.code;
+    stageCodeEl.classList.toggle('mastered', stageInfo.current.threshold >= GOAL);
+    document.getElementById('stageTitle').textContent = stageInfo.current.title;
+    document.getElementById('todayRepsChip').textContent = '+' + todayReps.toLocaleString();
+
+    document.getElementById('totalCountDisplay').textContent = ch.total.toLocaleString();
+    document.getElementById('percentDisplay').textContent = pct.toFixed(1) + '%';
+
+    const segBar = document.getElementById('segBar');
+    segBar.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const segStart = i * 1000;
+      const segVal = Math.max(0, Math.min(1000, ch.total - segStart));
+      const segPct = (segVal / 1000) * 100;
+      const slot = document.createElement('div');
+      slot.className = 'seg-slot' + (segVal >= 1000 ? ' done' : '') + (i === 9 ? ' final' : '');
+      const fill = document.createElement('div');
+      fill.className = 'seg-fill';
+      fill.style.width = segPct + '%';
+      slot.appendChild(fill);
+      segBar.appendChild(slot);
+    }
+
+    const remainTotal = Math.max(0, GOAL - ch.total);
+    document.getElementById('remainText').textContent = remainTotal === 0 ? '10,000回 達成' : '残り ' + remainTotal.toLocaleString() + ' 回';
+
+    if (stageInfo.next) {
+      const toNext = stageInfo.next.threshold - ch.total;
+      document.getElementById('nextMilestoneLabel').textContent =
+        'NEXT ' + stageInfo.next.threshold.toLocaleString() + '（あと ' + toNext.toLocaleString() + ' 回）';
+    } else {
+      document.getElementById('nextMilestoneLabel').textContent = 'ALL STAGES COMPLETED';
+    }
+
+    document.getElementById('kpiStreak').textContent = st.streak + '日';
+    document.getElementById('kpiAvg').textContent = st.avgPerDay.toLocaleString() + '回';
+    document.getElementById('kpiEta').textContent = st.etaShort;
+
+    renderMini7Chart(ch);
+    renderBatchButtons();
+
+    const undoBtn = document.getElementById('undoBtn');
+    const lastLog = document.getElementById('lastActionText');
+    if (ch.history && ch.history.length > 0) {
+      const last = ch.history[ch.history.length - 1];
+      lastLog.textContent = '直前: ' + last.date.slice(5).replace('-', '/') + ' +' + last.amount.toLocaleString() + '回（履歴）';
+      undoBtn.disabled = false;
+    } else {
+      lastLog.textContent = '記録履歴なし';
+      undoBtn.disabled = true;
+    }
+  }
+
+  function renderMini7Chart(ch) {
+    const svg = document.getElementById('miniChartSvg');
+    const today = new Date();
+    const items = [];
+    let maxVal = 0;
+    let sum7 = 0;
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const key = formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      const v = ch.daily[key] || 0;
+      if (v > maxVal) maxVal = v;
+      sum7 += v;
+      items.push({ label: d.getDate() + '日', v: v, isToday: i === 0 });
+    }
+
+    let prevSum7 = 0;
+    for (let i = 13; i >= 7; i--) {
+      const pd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const pKey = formatDateKey(pd.getFullYear(), pd.getMonth() + 1, pd.getDate());
+      prevSum7 += ch.daily[pKey] || 0;
+    }
+    let miniSumText = '計 ' + sum7.toLocaleString() + '回';
+    if (prevSum7 > 0) {
+      const diff7 = sum7 - prevSum7;
+      miniSumText += '（前週比 ' + (diff7 >= 0 ? '+' : '') + diff7.toLocaleString() + '）';
+    }
+    document.getElementById('mini7Sum').textContent = miniSumText;
+
+    const scaleMax = Math.max(maxVal, 10);
+    const W = 340;
+    const H = 46;
+    const padTop = 4;
+    const padBot = 14;
+    const plotH = H - padTop - padBot;
+    const colW = W / 7;
+    const isLight = state.theme === 'light';
+    const emptyFill = isLight ? '#e2e8f0' : '#1c222e';
+    const baseLine = isLight ? 'rgba(15,23,42,0.1)' : 'rgba(255,255,255,0.08)';
+    const todayTxt = isLight ? '#0f172a' : '#f3f6fc';
+    const mutedTxt = isLight ? '#94a3b8' : '#5a6477';
+
+    let html = '<line x1="0" y1="' + (padTop + plotH) + '" x2="' + W + '" y2="' + (padTop + plotH) + '" stroke="' + baseLine + '" stroke-width="1"/>';
+    items.forEach(function(it, idx) {
+      const barW = 24;
+      const x = idx * colW + (colW - barW) / 2;
+      const barH = it.v > 0 ? Math.max(4, (it.v / scaleMax) * plotH) : 2.5;
+      const y = padTop + plotH - barH;
+      const fill = it.v === 0 ? emptyFill : (it.isToday ? '#10b981' : 'rgba(16,185,129,0.52)');
+      html += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + barH.toFixed(1) + '" rx="3.5" fill="' + fill + '"/>';
+      html += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="9" font-weight="600" fill="' + (it.isToday ? todayTxt : mutedTxt) + '">' + it.label + '</text>';
+    });
+    svg.innerHTML = html;
+  }
+
+  function renderHistory() {
+    const ch = getActiveChallenge();
+    if (!ch) return;
+    const st = computeStats(ch);
+
+    document.getElementById('statActiveDays').textContent = st.activeDays + '日';
+    document.getElementById('statStreakSub').textContent = '連続 ' + st.streak + '日';
+    document.getElementById('statBestDay').textContent = st.bestDay.toLocaleString() + '回';
+    document.getElementById('statAvgSub').textContent = '平均 ' + st.avgPerDay.toLocaleString() + '回/日';
+    document.getElementById('statMonthSum').textContent = st.monthSum.toLocaleString() + '回';
+    document.getElementById('statEtaFull').textContent = st.etaShort;
+    document.getElementById('statEtaSub').textContent = st.etaSub;
+
+    renderHistoryChart(ch);
+    renderCalendar(ch);
+    renderMilestones(ch);
+  }
+
+  function renderHistoryChart(ch) {
+    const titleEl = document.getElementById('historyChartTitle');
+    const dailyBtn = document.getElementById('chartModeDaily');
+    const cumBtn = document.getElementById('chartModeCum');
+    dailyBtn.classList.toggle('active', historyChartMode === 'daily');
+    dailyBtn.setAttribute('aria-selected', historyChartMode === 'daily' ? 'true' : 'false');
+    cumBtn.classList.toggle('active', historyChartMode === 'cum');
+    cumBtn.setAttribute('aria-selected', historyChartMode === 'cum' ? 'true' : 'false');
+
+    if (historyChartMode === 'cum') {
+      titleEl.textContent = 'CUMULATIVE · 累計推移';
+      renderCumulativeChart(ch);
+    } else {
+      titleEl.textContent = '14-DAY VOLUME · 日別推移';
+      render14DayChart(ch);
+    }
+  }
+
+  function renderCumulativeChart(ch) {
+    const svg = document.getElementById('dailyChartSvg');
+    const keys = Object.keys(ch.daily).filter(function(k) { return ch.daily[k] > 0; }).sort();
+    const isLight = state.theme === 'light';
+    const baseLine = isLight ? 'rgba(11,17,32,0.14)' : 'rgba(255,255,255,0.1)';
+    const gridLine = isLight ? 'rgba(11,17,32,0.07)' : 'rgba(255,255,255,0.06)';
+    const lblMuted = isLight ? '#64748b' : '#5a6477';
+    const accent = isLight ? '#047857' : '#10b981';
+
+    document.getElementById('chartMaxLabel').textContent = '計 ' + ch.total.toLocaleString();
+
+    const W = 360;
+    const H = 150;
+    const padL = 34;
+    const padR = 14;
+    const padTop = 18;
+    const padBot = 22;
+    const plotW = W - padL - padR;
+    const plotH = H - padTop - padBot;
+
+    if (keys.length === 0) {
+      svg.innerHTML =
+        '<line x1="' + padL + '" y1="' + (padTop + plotH) + '" x2="' + (W - padR) + '" y2="' + (padTop + plotH) + '" stroke="' + baseLine + '" stroke-width="1"/>' +
+        '<text x="' + (W / 2) + '" y="' + (padTop + plotH / 2 + 4) + '" text-anchor="middle" font-size="11" font-weight="600" fill="' + lblMuted + '">記録が増えると累計推移が表示されます</text>';
+      return;
+    }
+
+    const pts = [];
+    let running = 0;
+    keys.forEach(function(k) {
+      running += ch.daily[k];
+      pts.push({ date: k, val: running });
+    });
+    if (pts.length === 1) {
+      pts.unshift({ date: '開始', val: 0 });
+    }
+
+    const maxVal = Math.max(running, 1000);
+    const ceilStep = maxVal <= 2000 ? 1000 : (maxVal <= 5000 ? 2000 : 2500);
+    const scaleMax = Math.ceil(maxVal / 1000) * 1000;
+
+    let html = '';
+    for (let v = 0; v <= scaleMax; v += ceilStep) {
+      const y = padTop + plotH - (v / scaleMax) * plotH;
+      html += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + (v === 0 ? baseLine : gridLine) + '" stroke-dasharray="' + (v === 0 ? '' : '3 3') + '" stroke-width="1"/>';
+      const label = v >= 1000 ? (v / 1000) + 'k' : '0';
+      html += '<text x="' + (padL - 5) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" font-weight="700" fill="' + lblMuted + '">' + label + '</text>';
+    }
+
+    const coords = pts.map(function(p, idx) {
+      const x = padL + (idx / (pts.length - 1)) * plotW;
+      const y = padTop + plotH - (p.val / scaleMax) * plotH;
+      return { x: x, y: y, date: p.date, val: p.val };
+    });
+
+    const lineD = coords.map(function(c, i) {
+      return (i === 0 ? 'M ' : 'L ') + c.x.toFixed(1) + ' ' + c.y.toFixed(1);
+    }).join(' ');
+
+    const areaD = lineD + ' L ' + coords[coords.length - 1].x.toFixed(1) + ' ' + (padTop + plotH).toFixed(1) + ' L ' + coords[0].x.toFixed(1) + ' ' + (padTop + plotH).toFixed(1) + ' Z';
+    const areaFill = isLight ? 'rgba(4, 120, 87, 0.14)' : 'rgba(16, 185, 129, 0.18)';
+
+    html += '<path d="' + areaD + '" fill="' + areaFill + '"/>';
+    html += '<path d="' + lineD + '" fill="none" stroke="' + accent + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+
+    const lastC = coords[coords.length - 1];
+    html += '<circle cx="' + lastC.x.toFixed(1) + '" cy="' + lastC.y.toFixed(1) + '" r="4" fill="' + accent + '"/>';
+    html += '<text x="' + (lastC.x - 4).toFixed(1) + '" y="' + Math.max(12, lastC.y - 8).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="800" fill="' + accent + '">' + lastC.val.toLocaleString() + '</text>';
+
+    const firstLbl = coords[0].date === '開始' ? '開始' : coords[0].date.slice(5).replace('-', '/');
+    const lastLbl = lastC.date.slice(5).replace('-', '/');
+    html += '<text x="' + padL + '" y="' + (H - 5) + '" text-anchor="start" font-size="9" font-weight="600" fill="' + lblMuted + '">' + firstLbl + '</text>';
+    html += '<text x="' + (W - padR) + '" y="' + (H - 5) + '" text-anchor="end" font-size="9" font-weight="700" fill="' + accent + '">' + lastLbl + '</text>';
+
+    svg.innerHTML = html;
+  }
+
+  function render14DayChart(ch) {
+    const svg = document.getElementById('dailyChartSvg');
+    const today = new Date();
+    const days = [];
+    let maxVal = 0;
+
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const key = formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      const v = ch.daily[key] || 0;
+      if (v > maxVal) maxVal = v;
+      days.push({ label: d.getDate(), v: v, isToday: i === 0 });
+    }
+
+    document.getElementById('chartMaxLabel').textContent = 'MAX ' + maxVal.toLocaleString();
+
+    const scaleMax = Math.max(maxVal, 10);
+    const W = 360;
+    const H = 150;
+    const padTop = 20;
+    const padBot = 22;
+    const plotH = H - padTop - padBot;
+    const colW = W / 14;
+    const isLight = state.theme === 'light';
+    const emptyFill = isLight ? '#e2e8f0' : '#1c222e';
+    const baseLine = isLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.1)';
+    const midLine = isLight ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.05)';
+    const valColor = isLight ? '#475569' : '#8b95a7';
+    const lblMuted = isLight ? '#94a3b8' : '#5a6477';
+
+    let html = '';
+    html += '<line x1="0" y1="' + (padTop + plotH) + '" x2="' + W + '" y2="' + (padTop + plotH) + '" stroke="' + baseLine + '" stroke-width="1"/>';
+    html += '<line x1="0" y1="' + (padTop + plotH / 2) + '" x2="' + W + '" y2="' + (padTop + plotH / 2) + '" stroke="' + midLine + '" stroke-dasharray="3 3" stroke-width="1"/>';
+
+    days.forEach(function(item, idx) {
+      const barW = 15;
+      const x = idx * colW + (colW - barW) / 2;
+      const barH = item.v > 0 ? Math.max(5, (item.v / scaleMax) * plotH) : 3;
+      const y = padTop + plotH - barH;
+      const fill = item.v === 0 ? emptyFill : (item.isToday ? '#10b981' : 'rgba(16,185,129,0.55)');
+
+      html += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + barH.toFixed(1) + '" rx="4" fill="' + fill + '"/>';
+      if (item.v > 0) {
+        html += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + valColor + '">' + item.v + '</text>';
+      }
+      if (idx % 2 === 1 || item.isToday) {
+        html += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="' + (item.isToday ? '#10b981' : lblMuted) + '">' + item.label + '</text>';
+      }
+    });
+    svg.innerHTML = html;
+  }
+
+  function renderCalendar(ch) {
+    document.getElementById('calMonthLabel').textContent = calYear + '年 ' + (calMonth + 1) + '月';
+    const grid = document.getElementById('calDaysGrid');
+    grid.innerHTML = '';
+
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+    const todayKey = getTodayKey();
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'cal-cell empty';
+      grid.appendChild(empty);
+    }
+
+    for (let day = 1; day <= lastDate; day++) {
+      const key = formatDateKey(calYear, calMonth + 1, day);
+      const reps = ch.daily[key] || 0;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+
+      let cls = 'cal-cell';
+      if (reps >= 200) cls += ' lvl-4';
+      else if (reps >= 100) cls += ' lvl-3';
+      else if (reps >= 30) cls += ' lvl-2';
+      else if (reps > 0) cls += ' lvl-1';
+      if (ch.notes && ch.notes[key]) cls += ' has-note';
+      if (key === todayKey) cls += ' today';
+      if (key === selectedCalDate) cls += ' selected';
+
+      btn.className = cls;
+      btn.innerHTML = '<span>' + day + '</span>' + (reps > 0 ? '<span class="sub-n">' + reps + '</span>' : '');
+      btn.addEventListener('click', function() {
+        selectedCalDate = key;
+        renderCalendar(ch);
+      });
+      grid.appendChild(btn);
+    }
+
+    const selReps = ch.daily[selectedCalDate] || 0;
+    const selNote = (ch.notes && ch.notes[selectedCalDate]) ? ch.notes[selectedCalDate] : '';
+    document.getElementById('calDetailDate').textContent = selectedCalDate.replace(/-/g, '/');
+    document.getElementById('calDetailReps').textContent = selReps.toLocaleString() + ' 回';
+    const noteView = document.getElementById('calNoteView');
+    if (selNote) {
+      noteView.textContent = selNote;
+      noteView.classList.add('show');
+    } else {
+      noteView.textContent = '';
+      noteView.classList.remove('show');
+    }
+
+    const isFuture = selectedCalDate > todayKey;
+    const editBtn = document.getElementById('calEditToggleBtn');
+    const editRow = document.getElementById('calEditRow');
+    editBtn.disabled = isFuture;
+    editBtn.textContent = isFuture ? '未来日' : '修正';
+    if (isFuture) {
+      editRow.classList.remove('open');
+    }
+  }
+
+  function renderMilestones(ch) {
+    const list = document.getElementById('milestoneList');
+    list.innerHTML = '';
+    let doneCount = 0;
+    for (let i = 1; i < STAGES.length; i++) {
+      const s = STAGES[i];
+      const done = ch.total >= s.threshold;
+      if (done) doneCount++;
+      const el = document.createElement('div');
+      el.className = 'ms-item' + (done ? ' done' : '') + (i === STAGES.length - 1 ? ' final' : '');
+      el.innerHTML =
+        '<div class="ms-left">' +
+          '<div class="ms-num">' + s.threshold.toLocaleString() + '</div>' +
+          '<div class="ms-name">' + s.title + '</div>' +
+        '</div>' +
+        '<div class="ms-dot"></div>';
+      list.appendChild(el);
+    }
+    document.getElementById('msProgressText').textContent = doneCount + ' / 10';
+  }
+
+  function renderShare() {
+    const ch = getActiveChallenge();
+    if (!ch) return;
+    const st = computeStats(ch);
+    const stageInfo = getStageInfo(ch.total);
+    const pct = Math.min(100, (ch.total / GOAL) * 100).toFixed(1);
+    const todayReps = ch.daily[getTodayKey()] || 0;
+
+    const canvas = document.getElementById('shareCardCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.fillStyle = '#090b0f';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#12161f';
+    roundRect(ctx, 28, 28, W - 56, H - 56, 28);
+    ctx.fill();
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f3f6fc';
+    ctx.font = '900 20px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('10K', 70, 84);
+    const kW = ctx.measureText('10K').width;
+    ctx.fillStyle = '#10b981';
+    ctx.font = '800 18px sans-serif';
+    ctx.fillText(' LOG', 70 + kW + 2, 84);
+
+    ctx.fillStyle = '#8b95a7';
+    ctx.font = '700 18px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(stageInfo.current.code + '  ·  ' + stageInfo.current.title, W - 70, 84);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(70, 108);
+    ctx.lineTo(W - 70, 108);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f3f6fc';
+    ctx.font = '800 32px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(ch.name, 70, 166);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 112px sans-serif';
+    const countStr = ch.total.toLocaleString();
+    ctx.fillText(countStr, 68, 294);
+
+    const numW = ctx.measureText(countStr).width;
+    ctx.fillStyle = '#5a6477';
+    ctx.font = '700 30px sans-serif';
+    ctx.fillText('/ 10,000', Math.min(72 + numW + 18, 660), 290);
+
+    ctx.fillStyle = '#10b981';
+    ctx.font = '800 36px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(pct + '%', W - 70, 290);
+
+    const barX = 70;
+    const barY = 336;
+    const barW = W - 140;
+    const gap = 8;
+    const segW = (barW - gap * 9) / 10;
+    const segH = 18;
+
+    for (let i = 0; i < 10; i++) {
+      const sx = barX + i * (segW + gap);
+      ctx.fillStyle = '#1c222e';
+      roundRect(ctx, sx, barY, segW, segH, 5);
+      ctx.fill();
+
+      const segVal = Math.max(0, Math.min(1000, ch.total - i * 1000));
+      if (segVal > 0) {
+        ctx.fillStyle = (i === 9 && segVal >= 1000) ? '#eab308' : '#10b981';
+        roundRect(ctx, sx, barY, Math.max(6, (segW * segVal) / 1000), segH, 5);
+        ctx.fill();
+      }
+    }
+
+    const metrics = [
+      { k: 'TODAY', v: '+' + todayReps.toLocaleString() },
+      { k: 'STREAK', v: st.streak + '日' },
+      { k: 'AVG / DAY', v: st.avgPerDay.toLocaleString() + '回' },
+      { k: 'EST. FINISH', v: st.etaShort }
+    ];
+    const colW = (W - 140) / 4;
+    metrics.forEach(function(m, idx) {
+      const mx = 70 + idx * colW;
+      ctx.fillStyle = '#5a6477';
+      ctx.font = '700 14px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(m.k, mx, 412);
+
+      ctx.fillStyle = '#f3f6fc';
+      ctx.font = '800 26px sans-serif';
+      ctx.fillText(m.v, mx, 446);
+    });
+
+    const publicUrl = getPublicAppUrl();
+    const displayUrl = publicUrl ? publicUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : '10K LOG · 10,000 Reps Tracker';
+
+    ctx.fillStyle = '#5a6477';
+    ctx.font = '600 15px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(displayUrl, 70, 488);
+
+    ctx.textAlign = 'right';
+    ctx.fillText('#10KLOG  #1万回チャレンジ', W - 70, 488);
+
+    const shareText =
+      '【10K LOG】' + ch.name + '\n' +
+      ch.total.toLocaleString() + ' / 10,000回（' + pct + '%）\n' +
+      stageInfo.current.code + ' · ' + stageInfo.current.title + '\n' +
+      '今日 +' + todayReps.toLocaleString() + '回 / 連続 ' + st.streak + '日\n' +
+      '#1万回チャレンジ #10KLOG' +
+      (publicUrl ? '\n' + publicUrl : '');
+
+    document.getElementById('shareTextArea').value = shareText;
+    document.getElementById('postXLink').href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(shareText);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function renderIconGrid(containerId, currentKey, onSelect) {
+    const grid = document.getElementById(containerId);
+    grid.innerHTML = '';
+    Object.keys(ICONS).forEach(function(key) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'icon-opt' + (key === currentKey ? ' active' : '');
+      btn.innerHTML = ICONS[key];
+      btn.setAttribute('aria-label', key);
+      btn.addEventListener('click', function() {
+        onSelect(key);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function selectOnboardingIcon(k) {
+    onboardingIconKey = k;
+    renderIconGrid('onboardingIconGrid', onboardingIconKey, selectOnboardingIcon);
+  }
+
+  function selectModalIcon(k) {
+    selectedIconKey = k;
+    renderIconGrid('iconGrid', selectedIconKey, selectModalIcon);
+  }
+
+  function selectEditIcon(k) {
+    editingIconKey = k;
+    renderIconGrid('editIconGrid', editingIconKey, selectEditIcon);
+  }
+
+  function renderChallengeList() {
+    const listEl = document.getElementById('challengeList');
+    listEl.innerHTML = '';
+    state.challenges.forEach(function(ch) {
+      const row = document.createElement('div');
+      row.className = 'ch-row' + (ch.id === state.activeId ? ' current' : '');
+
+      const left = document.createElement('div');
+      left.className = 'ch-row-left';
+      const pct = Math.min(100, (ch.total / GOAL) * 100).toFixed(1);
+      left.innerHTML =
+        '<div class="ch-row-icon">' + (ICONS[ch.icon] || ICONS.target) + '</div>' +
+        '<div class="ch-row-meta">' +
+          '<div class="ch-row-name"></div>' +
+          '<div class="ch-row-sub">' + ch.total.toLocaleString() + ' / 10,000（' + pct + '%）</div>' +
+        '</div>';
+      left.querySelector('.ch-row-name').textContent = ch.name;
+      row.appendChild(left);
+
+      const btns = document.createElement('div');
+      btns.className = 'ch-row-btns';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'ch-edit-btn';
+      editBtn.textContent = '編集';
+      editBtn.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        editingChallengeId = ch.id;
+        editingIconKey = ch.icon || 'target';
+        document.getElementById('editChallengeName').value = ch.name;
+        renderIconGrid('editIconGrid', editingIconKey, selectEditIcon);
+        const editSteps = getChallengeSteps(ch);
+        for (let i = 0; i < 4; i++) {
+          document.getElementById('editStepInput' + i).value = editSteps[i];
+        }
+        document.getElementById('editChallengePanel').style.display = 'block';
+        document.getElementById('editChallengeName').focus();
+      });
+      btns.appendChild(editBtn);
+
+      if (state.challenges.length > 1) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'ch-del-btn';
+        del.textContent = '削除';
+        del.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          pendingDeleteId = ch.id;
+          document.getElementById('confirmText').textContent =
+            '「' + ch.name + '」（累計 ' + ch.total.toLocaleString() + '回）の記録をすべて削除します。この操作は元に戻せません。';
+          document.getElementById('confirmModal').classList.add('open');
+        });
+        btns.appendChild(del);
+      }
+
+      row.appendChild(btns);
+
+      row.addEventListener('click', function() {
+        state.activeId = ch.id;
+        saveState();
+        document.getElementById('challengeModal').classList.remove('open');
+        renderAll();
+        showToast('「' + ch.name + '」に切替');
+      });
+
+      listEl.appendChild(row);
+    });
+  }
+
+  function renderAll() {
+    applyTheme();
+    renderHeader();
+    if (state.challenges.length === 0) return;
+    renderHome();
+    renderHistory();
+    renderShare();
+  }
+
+  // --- Onboarding Flow ---
+  function openOnboarding() {
+    renderIconGrid('onboardingIconGrid', onboardingIconKey, selectOnboardingIcon);
+    document.getElementById('onboardingOverlay').classList.add('open');
+  }
+
+  document.getElementById('startFirstChallengeBtn').addEventListener('click', function() {
+    const input = document.getElementById('onboardingInput');
+    const name = input.value.trim();
+    if (!name) {
+      showToast('目標にする種目を入力してください');
+      input.focus();
+      return;
+    }
+    const todayKey = getTodayKey();
+    const ch = {
+      id: makeId(),
+      name: name,
+      icon: onboardingIconKey,
+      total: 0,
+      createdAt: todayKey,
+      daily: {},
+      notes: {},
+      batchSteps: DEFAULT_STEPS.slice(),
+      history: []
+    };
+    state.challenges.push(ch);
+    state.activeId = ch.id;
+    state.lastQuoteDate = todayKey;
+    saveState();
+
+    document.getElementById('onboardingOverlay').classList.remove('open');
+    renderAll();
+    showQuoteOverlay('10,000 REPS · ' + name, START_QUOTE);
+  });
+
+  document.getElementById('onboardingInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('startFirstChallengeBtn').click();
+  });
+
+  document.querySelectorAll('#obSuggestionChips .ob-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      const name = chip.getAttribute('data-name') || '';
+      const icon = chip.getAttribute('data-icon') || 'target';
+      document.getElementById('onboardingInput').value = name;
+      selectOnboardingIcon(icon);
+    });
+  });
+
+  // Calendar past-day edit events
+  document.getElementById('calEditToggleBtn').addEventListener('click', function() {
+    const ch = getActiveChallenge();
+    if (!ch || selectedCalDate > getTodayKey()) return;
+    const row = document.getElementById('calEditRow');
+    const inp = document.getElementById('calEditInput');
+    if (row.classList.contains('open')) {
+      row.classList.remove('open');
+      return;
+    }
+    inp.value = String(ch.daily[selectedCalDate] || 0);
+    document.getElementById('calNoteInput').value = (ch.notes && ch.notes[selectedCalDate]) ? ch.notes[selectedCalDate] : '';
+    row.classList.add('open');
+    inp.focus();
+    inp.select();
+  });
+
+  document.getElementById('calEditCancelBtn').addEventListener('click', function() {
+    document.getElementById('calEditRow').classList.remove('open');
+  });
+
+  document.getElementById('calEditSaveBtn').addEventListener('click', function() {
+    const ch = getActiveChallenge();
+    if (!ch || selectedCalDate > getTodayKey()) return;
+    const raw = document.getElementById('calEditInput').value.trim();
+    const nextVal = Math.floor(Number(raw));
+    if (raw === '' || !Number.isFinite(nextVal) || nextVal < 0 || nextVal > 100000) {
+      showToast('0以上の回数を入力してください');
+      return;
+    }
+    const oldVal = ch.daily[selectedCalDate] || 0;
+    if (nextVal === 0) {
+      delete ch.daily[selectedCalDate];
+    } else {
+      ch.daily[selectedCalDate] = nextVal;
+    }
+    ch.total = Math.max(0, ch.total + (nextVal - oldVal));
+    if (!ch.notes) ch.notes = {};
+    const noteText = document.getElementById('calNoteInput').value.trim();
+    if (noteText) {
+      ch.notes[selectedCalDate] = noteText;
+    } else {
+      delete ch.notes[selectedCalDate];
+    }
+    saveState();
+    document.getElementById('calEditRow').classList.remove('open');
+    renderAll();
+    showToast(selectedCalDate.replace(/-/g, '/') + ' の記録を更新しました');
+  });
+
+  document.getElementById('calEditInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('calEditSaveBtn').click();
+  });
+
+  document.getElementById('calNoteInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('calEditSaveBtn').click();
+  });
+
+  // Chart mode toggle (Daily / Cumulative)
+  document.getElementById('chartModeDaily').addEventListener('click', function() {
+    historyChartMode = 'daily';
+    const ch = getActiveChallenge();
+    if (ch) renderHistoryChart(ch);
+  });
+
+  document.getElementById('chartModeCum').addEventListener('click', function() {
+    historyChartMode = 'cum';
+    const ch = getActiveChallenge();
+    if (ch) renderHistoryChart(ch);
+  });
+
+  // Recent Log History Modal
+  function renderLogHistoryModal() {
+    const ch = getActiveChallenge();
+    const listEl = document.getElementById('logHistoryList');
+    listEl.innerHTML = '';
+    if (!ch || !ch.history || ch.history.length === 0) {
+      listEl.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);text-align:center;padding:18px 0;">記録履歴はまだありません</div>';
+      return;
+    }
+    const recent = ch.history.slice(-20).reverse();
+    recent.forEach(function(item, revIdx) {
+      const origIdx = ch.history.length - 1 - revIdx;
+      const row = document.createElement('div');
+      row.className = 'log-item';
+
+      const dt = new Date(item.ts || Date.now());
+      const hm = String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+      const dateStr = (item.date || '').replace(/-/g, '/') + ' ' + hm;
+
+      const info = document.createElement('div');
+      info.className = 'log-item-info';
+      info.innerHTML =
+        '<div class="log-item-amt">+' + Number(item.amount).toLocaleString() + '回</div>' +
+        '<div class="log-item-time">' + dateStr + '</div>';
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'ch-del-btn';
+      delBtn.textContent = '取消';
+      delBtn.addEventListener('click', function() {
+        const removed = ch.history.splice(origIdx, 1)[0];
+        if (!removed) return;
+        ch.total = Math.max(0, ch.total - removed.amount);
+        if (ch.daily[removed.date]) {
+          ch.daily[removed.date] = Math.max(0, ch.daily[removed.date] - removed.amount);
+          if (ch.daily[removed.date] === 0) delete ch.daily[removed.date];
+        }
+        saveState();
+        renderAll();
+        renderLogHistoryModal();
+        showToast('+' + removed.amount.toLocaleString() + '回を取り消しました');
+      });
+
+      row.appendChild(info);
+      row.appendChild(delBtn);
+      listEl.appendChild(row);
+    });
+  }
+
+  document.getElementById('lastActionText').addEventListener('click', function() {
+    renderLogHistoryModal();
+    document.getElementById('logHistoryModal').classList.add('open');
+  });
+
+  document.getElementById('closeLogHistoryBtn').addEventListener('click', function() {
+    document.getElementById('logHistoryModal').classList.remove('open');
+  });
+
+  document.getElementById('logHistoryModal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  // Daily Reminder .ics Generator
+  document.getElementById('downloadIcsBtn').addEventListener('click', function() {
+    const ch = getActiveChallenge();
+    const timeVal = document.getElementById('reminderTimeInput').value || '21:00';
+    const parts = timeVal.split(':');
+    const hh = String(parts[0] || '21').padStart(2, '0');
+    const mm = String(parts[1] || '00').padStart(2, '0');
+    const now = new Date();
+    const ymd = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+    const title = '10K LOG' + (ch ? '：' + ch.name : '');
+    const appUrl = getPublicAppUrl();
+    const desc = '今日の反復を記録しましょう。' + (appUrl ? '\n' + appUrl : '');
+    const uid = 'tenklog-' + Date.now() + '@10klog.local';
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//10K LOG//Reminder//JA',
+      'BEGIN:VEVENT',
+      'UID:' + uid,
+      'DTSTAMP:' + ymd + 'T' + hh + mm + '00',
+      'DTSTART:' + ymd + 'T' + hh + mm + '00',
+      'DURATION:PT15M',
+      'RRULE:FREQ=DAILY',
+      'SUMMARY:' + title,
+      'DESCRIPTION:' + desc,
+      'BEGIN:VALARM',
+      'TRIGGER:PT0M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + title,
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    try {
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '10k-log-reminder.ics';
+      a.click();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast('毎日 ' + hh + ':' + mm + ' のリマインダーを作成しました');
+    } catch (e) {
+      showToast('リマインダーファイルの作成に失敗しました');
+    }
+  });
+
+  // Backup Export & Import
+  document.getElementById('exportBackupBtn').addEventListener('click', function() {
+    try {
+      const payload = {
+        app: '10K LOG',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        state: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '10k-log-backup-' + getTodayKey().replace(/-/g, '') + '.json';
+      a.click();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast('バックアップ（JSON）を保存しました');
+    } catch (e) {
+      showToast('バックアップの作成に失敗しました');
+    }
+  });
+
+  document.getElementById('importBackupBtn').addEventListener('click', function() {
+    const fileInput = document.getElementById('importBackupFile');
+    fileInput.value = '';
+    fileInput.click();
+  });
+
+  document.getElementById('importBackupFile').addEventListener('change', function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function() {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const candidate = (parsed && parsed.state && Array.isArray(parsed.state.challenges)) ? parsed.state : parsed;
+        if (!candidate || !Array.isArray(candidate.challenges) || candidate.challenges.length === 0) {
+          showToast('有効な10K LOGのバックアップではありません');
+          return;
+        }
+        const validChallenges = candidate.challenges.filter(function(c) {
+          return c && typeof c.name === 'string' && typeof c.total === 'number' && c.daily && typeof c.daily === 'object';
+        });
+        if (validChallenges.length === 0) {
+          showToast('復元できる種目データが見つかりませんでした');
+          return;
+        }
+        const totalReps = validChallenges.reduce(function(acc, c) { return acc + Math.max(0, Math.floor(c.total)); }, 0);
+        pendingRestoreState = {
+          theme: candidate.theme === 'light' ? 'light' : 'dark',
+          soundEnabled: Boolean(candidate.soundEnabled),
+          batchSteps: (Array.isArray(candidate.batchSteps) && candidate.batchSteps.length === 4) ? candidate.batchSteps : DEFAULT_STEPS.slice(),
+          activeId: candidate.activeId || validChallenges[0].id,
+          lastQuoteDate: candidate.lastQuoteDate || '',
+          challenges: validChallenges
+        };
+        document.getElementById('restoreText').textContent =
+          '種目数 ' + validChallenges.length + '件（合計 ' + totalReps.toLocaleString() + '回）のデータで現在の記録を上書きします。よろしいですか？';
+        document.getElementById('restoreModal').classList.add('open');
+      } catch (err) {
+        showToast('JSONファイルの読み込みに失敗しました');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('restoreCancelBtn').addEventListener('click', function() {
+    pendingRestoreState = null;
+    document.getElementById('restoreModal').classList.remove('open');
+  });
+
+  document.getElementById('restoreConfirmBtn').addEventListener('click', function() {
+    if (!pendingRestoreState) return;
+    state = pendingRestoreState;
+    if (!state.challenges.some(function(c) { return c.id === state.activeId; })) {
+      state.activeId = state.challenges[0].id;
+    }
+    pendingRestoreState = null;
+    saveState();
+    document.getElementById('restoreModal').classList.remove('open');
+    document.getElementById('challengeModal').classList.remove('open');
+    document.getElementById('onboardingOverlay').classList.remove('open');
+    renderAll();
+    showToast('バックアップから復元しました');
+  });
+
+  document.getElementById('quoteOverlay').addEventListener('click', function() {
+    this.classList.remove('open');
+  });
+
+  document.getElementById('milestoneBlackout').addEventListener('click', function() {
+    this.classList.remove('open');
+  });
+
+  // --- Events ---
+  document.getElementById('plusOneBtn').addEventListener('click', function() {
+    addReps(1);
+  });
+
+  document.getElementById('customAddBtn').addEventListener('click', function() {
+    const input = document.getElementById('customRepsInput');
+    const val = Number(input.value);
+    if (!Number.isFinite(val) || val <= 0) {
+      showToast('1以上の回数を入力してください');
+      return;
+    }
+    addReps(val);
+    input.value = '';
+  });
+
+  document.getElementById('customRepsInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('customAddBtn').click();
+  });
+
+  document.getElementById('undoBtn').addEventListener('click', undoLastAction);
+
+  document.getElementById('themeToggleBtn').addEventListener('click', function() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState();
+    renderAll();
+    showToast(state.theme === 'dark' ? 'ダークモード' : 'ライトモード');
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function() {
+    state.soundEnabled = !state.soundEnabled;
+    saveState();
+    renderHeader();
+    if (state.soundEnabled) playSoftTick();
+    showToast(state.soundEnabled ? '効果音 ON' : '効果音 OFF');
+  });
+
+  document.querySelectorAll('.nav-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const targetId = btn.getAttribute('data-tab');
+      document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.view-section').forEach(function(s) { s.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(targetId).classList.add('active');
+      if (targetId === 'viewHistory') renderHistory();
+      if (targetId === 'viewShare') renderShare();
+    });
+  });
+
+  function openChallengeModal() {
+    editingChallengeId = null;
+    document.getElementById('editChallengePanel').style.display = 'none';
+    renderChallengeList();
+    renderIconGrid('iconGrid', selectedIconKey, selectModalIcon);
+    const activeCh = getActiveChallenge();
+    const activeSteps = getChallengeSteps(activeCh);
+    document.getElementById('activeStepsLabel').textContent =
+      (activeCh ? '「' + activeCh.name + '」のまとめ入力ボタン（4つ）' : 'まとめ入力ボタン（4つ）');
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('stepInput' + i).value = activeSteps[i];
+    }
+    document.getElementById('challengeModal').classList.add('open');
+  }
+
+  document.getElementById('challengePickerBtn').addEventListener('click', openChallengeModal);
+  document.getElementById('manageBtn').addEventListener('click', openChallengeModal);
+  document.getElementById('closeChallengeModalBtn').addEventListener('click', function() {
+    document.getElementById('challengeModal').classList.remove('open');
+  });
+  document.getElementById('challengeModal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  document.getElementById('cancelEditBtn').addEventListener('click', function() {
+    editingChallengeId = null;
+    document.getElementById('editChallengePanel').style.display = 'none';
+  });
+
+  document.getElementById('saveEditBtn').addEventListener('click', function() {
+    if (!editingChallengeId) return;
+    const newName = document.getElementById('editChallengeName').value.trim();
+    if (!newName) {
+      showToast('種目名を入力してください');
+      return;
+    }
+    const nextEditSteps = [];
+    for (let i = 0; i < 4; i++) {
+      const v = Math.floor(Number(document.getElementById('editStepInput' + i).value));
+      if (!Number.isFinite(v) || v < 1 || v > 5000) {
+        showToast('ボタン数値は1〜5000で入力してください');
+        return;
+      }
+      nextEditSteps.push(v);
+    }
+    const target = state.challenges.find(function(c) { return c.id === editingChallengeId; });
+    if (target) {
+      target.name = newName;
+      target.icon = editingIconKey;
+      target.batchSteps = nextEditSteps;
+      saveState();
+      editingChallengeId = null;
+      document.getElementById('editChallengePanel').style.display = 'none';
+      if (target.id === state.activeId) {
+        document.getElementById('activeStepsLabel').textContent = '「' + target.name + '」のまとめ入力ボタン（4つ）';
+        for (let i = 0; i < 4; i++) {
+          document.getElementById('stepInput' + i).value = nextEditSteps[i];
+        }
+      }
+      renderChallengeList();
+      renderAll();
+      showToast('種目を更新しました');
+    }
+  });
+
+  document.getElementById('createChallengeBtn').addEventListener('click', function() {
+    const input = document.getElementById('newChallengeName');
+    const name = input.value.trim();
+    if (!name) {
+      showToast('種目名を入力してください');
+      return;
+    }
+    const ch = {
+      id: makeId(),
+      name: name,
+      icon: selectedIconKey,
+      total: 0,
+      createdAt: getTodayKey(),
+      daily: {},
+      notes: {},
+      batchSteps: DEFAULT_STEPS.slice(),
+      history: []
+    };
+    state.challenges.push(ch);
+    state.activeId = ch.id;
+    input.value = '';
+    saveState();
+    document.getElementById('challengeModal').classList.remove('open');
+    renderAll();
+    showToast('「' + name + '」を追加しました');
+  });
+
+  document.getElementById('saveStepsBtn').addEventListener('click', function() {
+    const nextSteps = [];
+    for (let i = 0; i < 4; i++) {
+      const v = Math.floor(Number(document.getElementById('stepInput' + i).value));
+      if (!Number.isFinite(v) || v < 1 || v > 5000) {
+        showToast('ボタン数値は1〜5000で入力してください');
+        return;
+      }
+      nextSteps.push(v);
+    }
+    const ch = getActiveChallenge();
+    if (ch) {
+      ch.batchSteps = nextSteps;
+    } else {
+      state.batchSteps = nextSteps;
+    }
+    saveState();
+    renderHome();
+    showToast((ch ? '「' + ch.name + '」の' : '') + 'ボタン数値を更新しました');
+  });
+
+  document.querySelectorAll('.step-presets .preset-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      const parent = chip.closest('.step-presets');
+      const target = parent ? parent.getAttribute('data-target') : 'active';
+      const prefix = target === 'edit' ? 'editStepInput' : 'stepInput';
+      const vals = (chip.getAttribute('data-steps') || '').split(',');
+      if (vals.length === 4) {
+        for (let i = 0; i < 4; i++) {
+          document.getElementById(prefix + i).value = vals[i];
+        }
+      }
+    });
+  });
+
+  document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+    pendingDeleteId = null;
+    document.getElementById('confirmModal').classList.remove('open');
+  });
+
+  document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+    if (!pendingDeleteId || state.challenges.length <= 1) return;
+    state.challenges = state.challenges.filter(function(c) { return c.id !== pendingDeleteId; });
+    if (state.activeId === pendingDeleteId) state.activeId = state.challenges[0].id;
+    pendingDeleteId = null;
+    saveState();
+    document.getElementById('confirmModal').classList.remove('open');
+    renderChallengeList();
+    renderAll();
+    showToast('削除しました');
+  });
+
+  document.getElementById('calPrevBtn').addEventListener('click', function() {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar(getActiveChallenge());
+  });
+
+  document.getElementById('calNextBtn').addEventListener('click', function() {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar(getActiveChallenge());
+  });
+
+  document.getElementById('shareTextArea').addEventListener('input', function() {
+    document.getElementById('postXLink').href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(this.value);
+  });
+
+  function canvasToPngBlob(canvas, cb) {
+    if (canvas.toBlob) {
+      canvas.toBlob(function(blob) {
+        cb(blob || null);
+      }, 'image/png');
+    } else {
+      cb(null);
+    }
+  }
+
+  function triggerDownloadUrl(url, filename) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 200);
+  }
+
+  document.getElementById('downloadCardBtn').addEventListener('click', function() {
+    const canvas = document.getElementById('shareCardCanvas');
+    try {
+      canvasToPngBlob(canvas, function(blob) {
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          triggerDownloadUrl(url, '10k-log-card.png');
+          setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+          showToast('カードを保存しました');
+        } else {
+          triggerDownloadUrl(canvas.toDataURL('image/png'), '10k-log-card.png');
+          showToast('カードを保存しました');
+        }
+      });
+    } catch (e) {
+      showToast('画像保存に対応していない環境です');
+    }
+  });
+
+  document.getElementById('nativeShareBtn').addEventListener('click', function() {
+    const canvas = document.getElementById('shareCardCanvas');
+    const text = document.getElementById('shareTextArea').value;
+    const openXFallback = function() {
+      const xUrl = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
+      window.open(xUrl, '_blank', 'noopener,noreferrer');
+      showToast('Xを開きました（保存した画像を添付してください）');
+    };
+
+    if (!navigator.share) {
+      openXFallback();
+      return;
+    }
+
+    canvasToPngBlob(canvas, function(blob) {
+      if (!blob) {
+        openXFallback();
+        return;
+      }
+      try {
+        const file = new File([blob], '10k-log-card.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], text: text }).catch(function(err) {
+            if (err && err.name === 'AbortError') return;
+            openXFallback();
+          });
+        } else {
+          openXFallback();
+        }
+      } catch (e) {
+        openXFallback();
+      }
+    });
+  });
+
+  document.getElementById('copyTextBtn').addEventListener('click', function() {
+    const text = document.getElementById('shareTextArea').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        showToast('テキストをコピーしました');
+      }).catch(function() {
+        fallbackCopy();
+      });
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  function fallbackCopy() {
+    const ta = document.getElementById('shareTextArea');
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('テキストをコピーしました');
+    } catch (e) {
+      showToast('コピーできませんでした');
+    }
+  }
+
+  // --- PWA App Install Support ---
+  let deferredInstallPrompt = null;
+
+  function isStandaloneMode() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+           window.navigator.standalone === true;
+  }
+
+  function updateInstallUi() {
+    const standalone = isStandaloneMode();
+    document.documentElement.classList.toggle('is-standalone', standalone);
+    const hdrBtn = document.getElementById('installAppBtn');
+    if (hdrBtn && deferredInstallPrompt) {
+      hdrBtn.classList.add('active');
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallUi();
+  });
+
+  window.addEventListener('appinstalled', function() {
+    deferredInstallPrompt = null;
+    document.documentElement.classList.add('is-standalone');
+    showToast('10K LOGをインストールしました');
+  });
+
+  function openInstallGuideModal() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const lead = document.getElementById('installGuideLead');
+    const stepsEl = document.getElementById('installGuideSteps');
+    stepsEl.innerHTML = '';
+
+    let steps = [];
+    if (isIOS) {
+      lead.textContent = 'iPhone（Safari）では、次の3ステップでホーム画面にアプリとして追加できます。';
+      steps = [
+        '画面下の共有ボタン（四角に上向き矢印）をタップします。',
+        'メニューを下にスクロールし「ホーム画面に追加」をタップします。',
+        '右上の「追加」を押すと、ホーム画面に10K LOGアイコンが追加されます。'
+      ];
+    } else {
+      lead.textContent = 'Android（Chrome）では、ブラウザのメニューからアプリとしてインストールできます。';
+      steps = [
+        'GitHub Pagesなどの公開URL（https://〜）をChromeで開きます。',
+        '画面右上のメニュー（︙）をタップします。',
+        '「アプリをインストール」または「ホーム画面に追加」をタップして完了です。'
+      ];
+    }
+
+    steps.forEach(function(txt, idx) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="install-step-num">' + (idx + 1) + '</span><span></span>';
+      li.querySelector('span:last-child').textContent = txt;
+      stepsEl.appendChild(li);
+    });
+
+    document.getElementById('installGuideModal').classList.add('open');
+  }
+
+  function triggerAppInstall() {
+    if (isStandaloneMode()) {
+      showToast('すでにアプリとして起動しています');
+      return;
+    }
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      promptEvent.prompt();
+      promptEvent.userChoice.then(function(choice) {
+        if (choice && choice.outcome === 'accepted') {
+          showToast('インストールを開始しました');
+        }
+        updateInstallUi();
+      }).catch(function() {
+        openInstallGuideModal();
+      });
+    } else {
+      openInstallGuideModal();
+    }
+  }
+
+  document.getElementById('installAppBtn').addEventListener('click', triggerAppInstall);
+  document.getElementById('modalInstallBtn').addEventListener('click', function() {
+    document.getElementById('challengeModal').classList.remove('open');
+    triggerAppInstall();
+  });
+  document.getElementById('closeInstallGuideBtn').addEventListener('click', function() {
+    document.getElementById('installGuideModal').classList.remove('open');
+  });
+  document.getElementById('installGuideOkBtn').addEventListener('click', function() {
+    document.getElementById('installGuideModal').classList.remove('open');
+  });
+  document.getElementById('installGuideModal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  updateInstallUi();
+
+  // --- Init ---
+  renderAll();
+  if (state.challenges.length === 0) {
+    openOnboarding();
+  } else {
+    maybeShowDailyQuote();
+  }
+
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
