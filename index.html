@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="10K LOG">
 <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icons/icon-512.png">
 <meta property="og:title" content="10K LOG — 10,000 Reps Tracker">
 <meta property="og:description" content="1万回の反復を、静かに積み上げる。複数種目・日別グラフ・カレンダー・SNS進捗カード対応の無料Webアプリ。">
 <meta property="og:type" content="website">
@@ -1565,6 +1566,48 @@
     margin: 0 0 10px;
   }
 
+  .install-steps {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .install-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 11px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--shell);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .install-step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .is-standalone #installAppBtn,
+  .is-standalone #installSection {
+    display: none !important;
+  }
+
   /* Quiet Quote Overlay */
   .quote-overlay {
     position: fixed;
@@ -1745,6 +1788,9 @@
     </button>
 
     <div class="top-actions">
+      <button type="button" id="installAppBtn" class="icon-btn" aria-label="アプリをインストール" title="スマホにインストール">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
       <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="テーマ切替" title="ダーク／ライト切替"></button>
       <button type="button" id="soundToggleBtn" class="icon-btn" aria-label="効果音のオンオフ" title="効果音（初期OFF）"></button>
       <button type="button" id="manageBtn" class="icon-btn" aria-label="種目を追加・管理" title="種目の追加・管理">
@@ -2079,6 +2125,13 @@
       <button type="button" id="saveStepsBtn" class="btn-solid btn-outline" style="width:100%;">ボタン数値を反映</button>
     </div>
 
+    <!-- App Install (PWA) -->
+    <div id="installSection" class="divider">
+      <span class="field-label">スマホアプリとしてインストール</span>
+      <p class="backup-note">ホーム画面に追加すると、ブラウザの枠なしでネイティブアプリのようにオフライン起動できます。</p>
+      <button type="button" id="modalInstallBtn" class="btn-solid btn-emerald" style="width:100%;">ホーム画面にインストール</button>
+    </div>
+
     <!-- Daily Reminder (.ics) -->
     <div class="divider">
       <span class="field-label">忘れ防止リマインダー（カレンダー登録）</span>
@@ -2111,6 +2164,19 @@
     </div>
     <p class="backup-note" style="margin-bottom:10px;">数回前の誤入力も、ここから1件ずつ取り消せます（最新20件）。</p>
     <div id="logHistoryList" class="log-list"></div>
+  </div>
+</div>
+
+<!-- PWA Install Guide Modal (iOS / Fallback) -->
+<div id="installGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="installGuideTitle" class="modal-title">アプリとしてインストール</h3>
+      <button type="button" id="closeInstallGuideBtn" class="modal-close" aria-label="閉じる">×</button>
+    </div>
+    <p id="installGuideLead" class="backup-note" style="margin-bottom:0;"></p>
+    <ol id="installGuideSteps" class="install-steps"></ol>
+    <button type="button" id="installGuideOkBtn" class="btn-solid btn-outline" style="width:100%;">閉じる</button>
   </div>
 </div>
 
@@ -3868,6 +3934,108 @@
       showToast('コピーできませんでした');
     }
   }
+
+  // --- PWA App Install Support ---
+  let deferredInstallPrompt = null;
+
+  function isStandaloneMode() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+           window.navigator.standalone === true;
+  }
+
+  function updateInstallUi() {
+    const standalone = isStandaloneMode();
+    document.documentElement.classList.toggle('is-standalone', standalone);
+    const hdrBtn = document.getElementById('installAppBtn');
+    if (hdrBtn && deferredInstallPrompt) {
+      hdrBtn.classList.add('active');
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallUi();
+  });
+
+  window.addEventListener('appinstalled', function() {
+    deferredInstallPrompt = null;
+    document.documentElement.classList.add('is-standalone');
+    showToast('10K LOGをインストールしました');
+  });
+
+  function openInstallGuideModal() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const lead = document.getElementById('installGuideLead');
+    const stepsEl = document.getElementById('installGuideSteps');
+    stepsEl.innerHTML = '';
+
+    let steps = [];
+    if (isIOS) {
+      lead.textContent = 'iPhone（Safari）では、次の3ステップでホーム画面にアプリとして追加できます。';
+      steps = [
+        '画面下の共有ボタン（四角に上向き矢印）をタップします。',
+        'メニューを下にスクロールし「ホーム画面に追加」をタップします。',
+        '右上の「追加」を押すと、ホーム画面に10K LOGアイコンが追加されます。'
+      ];
+    } else {
+      lead.textContent = 'Android（Chrome）では、ブラウザのメニューからアプリとしてインストールできます。';
+      steps = [
+        'GitHub Pagesなどの公開URL（https://〜）をChromeで開きます。',
+        '画面右上のメニュー（︙）をタップします。',
+        '「アプリをインストール」または「ホーム画面に追加」をタップして完了です。'
+      ];
+    }
+
+    steps.forEach(function(txt, idx) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="install-step-num">' + (idx + 1) + '</span><span></span>';
+      li.querySelector('span:last-child').textContent = txt;
+      stepsEl.appendChild(li);
+    });
+
+    document.getElementById('installGuideModal').classList.add('open');
+  }
+
+  function triggerAppInstall() {
+    if (isStandaloneMode()) {
+      showToast('すでにアプリとして起動しています');
+      return;
+    }
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      promptEvent.prompt();
+      promptEvent.userChoice.then(function(choice) {
+        if (choice && choice.outcome === 'accepted') {
+          showToast('インストールを開始しました');
+        }
+        updateInstallUi();
+      }).catch(function() {
+        openInstallGuideModal();
+      });
+    } else {
+      openInstallGuideModal();
+    }
+  }
+
+  document.getElementById('installAppBtn').addEventListener('click', triggerAppInstall);
+  document.getElementById('modalInstallBtn').addEventListener('click', function() {
+    document.getElementById('challengeModal').classList.remove('open');
+    triggerAppInstall();
+  });
+  document.getElementById('closeInstallGuideBtn').addEventListener('click', function() {
+    document.getElementById('installGuideModal').classList.remove('open');
+  });
+  document.getElementById('installGuideOkBtn').addEventListener('click', function() {
+    document.getElementById('installGuideModal').classList.remove('open');
+  });
+  document.getElementById('installGuideModal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  updateInstallUi();
 
   // --- Init ---
   renderAll();
