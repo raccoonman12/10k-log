@@ -1,10 +1,10 @@
-const CACHE_NAME = '10k-log-v8';
+const CACHE_NAME = '10k-log-v11';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  './icon-192.png',
+  './icon-512.png',
   './ogp.png'
 ];
 
