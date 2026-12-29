@@ -1,4 +1,4 @@
-const CACHE_NAME = '10k-log-v9';
+const CACHE_NAME = '10k-log-v10';
 const ASSETS = [
   './',
   './index.html',
